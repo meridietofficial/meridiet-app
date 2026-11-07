@@ -21,7 +21,10 @@
         "backgroundColor": "#1a7f5a"
       },
       "package": "com.meridiet.app",
-      "usesCleartextTraffic": true
+      "usesCleartextTraffic": true,
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -34,6 +37,12 @@
           "photosPermission": "Allow MeriDiet to access your photos."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "2f727a34-f9b7-4039-a19e-6f6178f67d0c"
+      }
+    },
+    "owner": "meridiet"
   }
 }
