@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "MeriDiet",
+    "slug": "meridiet-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1a7f5a"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.meridiet.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1a7f5a"
+      },
+      "package": "com.meridiet.app",
+      "usesCleartextTraffic": true
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "backgroundColor": "#F7FAF7"
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow MeriDiet to access your photos."
+        }
+      ]
+    ]
+  }
+}

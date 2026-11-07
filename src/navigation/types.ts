@@ -1,0 +1,50 @@
+export type AuthStackParamList = {
+  RoleSelection: undefined
+  Login: { role: 'user' | 'dietitian' }
+  Register: { role: 'user' | 'dietitian' }
+  OtpVerification: { phone_code: string; phone_number: string; role: 'user' | 'dietitian'; pendingData?: Record<string, unknown> }
+  RegistrationComplete: { role: 'user' | 'dietitian' }
+  DietitianRegister: undefined
+  DietitianRegistrationComplete: undefined
+  ForgotPassword: undefined
+}
+
+export type UserTabParamList = {
+  Home: undefined
+  Consult: undefined
+  DietPlan: undefined
+  Profile: undefined
+  Wallet: undefined
+}
+
+export type UserStackParamList = {
+  Tabs: undefined
+  DietitianProfile: { id: number }
+  MyAppointments: undefined
+  ChangePassword: undefined
+  BMICalculator: undefined
+  CalorieCalculator: undefined
+  BlogList: undefined
+  BlogPost: { slug: string }
+  DietForm: undefined
+}
+
+export type DietitianTabParamList = {
+  Dashboard: undefined
+  Appointments: undefined
+  DietPlans: undefined
+  Earnings: undefined
+  Profile: undefined
+}
+
+export type DietitianStackParamList = {
+  Tabs: undefined
+  AppointmentDetail: { id: number }
+  Clients: undefined
+  Chat: undefined
+  Reviews: undefined
+  Settings: undefined
+  DietitianWallet: undefined
+  EditProfile: undefined
+  ChangePassword: undefined
+}
