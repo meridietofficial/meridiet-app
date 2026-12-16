@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  Platform, StatusBar,
+  Platform, StatusBar, Image,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
@@ -173,20 +173,25 @@ export default function BlogPostScreen({ navigation, route }: Props) {
       >
         {/* Hero */}
         <View style={[s.hero, { backgroundColor: color + '15' }]}>
-          <View style={[s.catBadge, { backgroundColor: color + '20' }]}>
-            <Text style={[s.catText, { color }]}>{post.category}</Text>
+          {post.coverImage && (
+            <Image source={post.coverImage} style={s.coverImage} resizeMode="cover" />
+          )}
+          <View style={s.heroText}>
+            <View style={[s.catBadge, { backgroundColor: color + '20' }]}>
+              <Text style={[s.catText, { color }]}>{post.category}</Text>
+            </View>
+            <Text style={s.postTitle}>{post.title}</Text>
+            <View style={s.metaRow}>
+              <Ionicons name="person-outline" size={13} color="#667085" />
+              <Text style={s.metaText}>{post.author}</Text>
+              <Text style={s.metaDot}>·</Text>
+              <Ionicons name="time-outline" size={13} color="#667085" />
+              <Text style={s.metaText}>{post.readTime}</Text>
+              <Text style={s.metaDot}>·</Text>
+              <Text style={s.metaText}>{formatDate(post.date)}</Text>
+            </View>
+            <Text style={s.postDesc}>{post.description}</Text>
           </View>
-          <Text style={s.postTitle}>{post.title}</Text>
-          <View style={s.metaRow}>
-            <Ionicons name="person-outline" size={13} color="#667085" />
-            <Text style={s.metaText}>{post.author}</Text>
-            <Text style={s.metaDot}>·</Text>
-            <Ionicons name="time-outline" size={13} color="#667085" />
-            <Text style={s.metaText}>{post.readTime}</Text>
-            <Text style={s.metaDot}>·</Text>
-            <Text style={s.metaText}>{formatDate(post.date)}</Text>
-          </View>
-          <Text style={s.postDesc}>{post.description}</Text>
         </View>
 
         {/* Content */}
@@ -221,7 +226,14 @@ const s = StyleSheet.create({
   headerTitle: { fontSize: 17, fontWeight: '700', color: '#202020', flex: 1, textAlign: 'center' },
 
   hero: {
-    paddingHorizontal: 20, paddingTop: 24, paddingBottom: 20,
+    paddingBottom: 20,
+  },
+  coverImage: {
+    width: '100%',
+    height: 210,
+  },
+  heroText: {
+    paddingHorizontal: 20, paddingTop: 20,
   },
   catBadge: {
     alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 4,

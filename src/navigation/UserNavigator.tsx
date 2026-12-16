@@ -4,6 +4,7 @@ import Svg, { Path } from 'react-native-svg'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs'
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import { Ionicons } from '@expo/vector-icons'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -12,7 +13,9 @@ import ConsultDietitianScreen   from '../screens/user/ConsultDietitianScreen'
 import DietitianProfileScreen   from '../screens/user/DietitianProfileScreen'
 import DietPlanScreen           from '../screens/user/DietPlanScreen'
 import ProfileScreen            from '../screens/user/ProfileScreen'
-import WalletScreen             from '../screens/user/WalletScreen'
+import AppointmentScreen        from '../screens/user/AppointmentScreen'
+import AppointmentDetailScreen  from '../screens/user/AppointmentDetailScreen'
+import VideoCallScreen          from '../screens/user/VideoCallScreen'
 import BMICalculatorScreen      from '../screens/user/BMICalculatorScreen'
 import CalorieCalculatorScreen  from '../screens/user/CalorieCalculatorScreen'
 import BlogListScreen           from '../screens/user/BlogListScreen'
@@ -61,11 +64,11 @@ const BAR_PATH = [
 ].join(' ')
 
 const TAB_CONFIG: Record<string, { icon: IconName; iconActive: IconName; label: string }> = {
-  Home:     { icon: 'home-outline',       iconActive: 'home',        label: 'Home'        },
-  Consult:  { icon: 'calendar-outline',   iconActive: 'calendar',    label: 'Appointment' },
-  DietPlan: { icon: 'add',               iconActive: 'add',         label: 'Diet Plan'   },
-  Wallet:   { icon: 'chatbubble-outline', iconActive: 'chatbubble',  label: 'Consult'     },
-  Profile:  { icon: 'person-outline',    iconActive: 'person',      label: 'Profile'     },
+  Home:     { icon: 'home-outline',       iconActive: 'home',           label: 'Home'      },
+  Consult:  { icon: 'people-outline',     iconActive: 'people',         label: 'Consult'   },
+  DietPlan: { icon: 'add',               iconActive: 'add',            label: 'Diet Plan' },
+  Appointment: { icon: 'calendar-outline', iconActive: 'calendar',       label: 'Appointment' },
+  Profile:  { icon: 'person-outline',    iconActive: 'person',         label: 'Profile'   },
 }
 
 function CustomTabBar({ state, navigation }: BottomTabBarProps) {
@@ -73,7 +76,7 @@ function CustomTabBar({ state, navigation }: BottomTabBarProps) {
 
   const onPress = (routeKey: string, routeName: string, focused: boolean) => {
     const event = navigation.emit({ type: 'tabPress', target: routeKey, canPreventDefault: true })
-    if (!focused && !event.defaultPrevented) navigation.navigate(routeName)
+    if (!event.defaultPrevented) navigation.navigate(routeName)
   }
 
   const dietPlanRoute = state.routes.find(r => r.name === 'DietPlan')
@@ -87,7 +90,7 @@ function CustomTabBar({ state, navigation }: BottomTabBarProps) {
         {dietPlanRoute && (
           <TouchableOpacity
             style={styles.fab}
-            onPress={() => onPress(dietPlanRoute.key, dietPlanRoute.name, dietPlanFocused)}
+            onPress={() => navigation.getParent<NativeStackNavigationProp<UserStackParamList>>()?.navigate('DietForm')}
             activeOpacity={0.85}
           >
             <Ionicons name="add" size={34} color="#fff" />
@@ -160,7 +163,7 @@ function UserTabs() {
       <Tab.Screen name="Home"     component={HomeScreen} />
       <Tab.Screen name="Consult"  component={ConsultDietitianScreen} />
       <Tab.Screen name="DietPlan" component={DietPlanScreen} />
-      <Tab.Screen name="Wallet"   component={WalletScreen} />
+      <Tab.Screen name="Appointment" component={AppointmentScreen} />
       <Tab.Screen name="Profile"  component={ProfileScreen} />
     </Tab.Navigator>
   )
@@ -170,7 +173,9 @@ export default function UserNavigator() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="Tabs"              component={UserTabs} />
-      <Stack.Screen name="DietitianProfile"  component={DietitianProfileScreen} />
+      <Stack.Screen name="DietitianProfile"   component={DietitianProfileScreen} />
+      <Stack.Screen name="AppointmentDetail" component={AppointmentDetailScreen} />
+      <Stack.Screen name="VideoCall"         component={VideoCallScreen} options={{ orientation: 'portrait' }} />
       <Stack.Screen name="BMICalculator"     component={BMICalculatorScreen} />
       <Stack.Screen name="CalorieCalculator" component={CalorieCalculatorScreen} />
       <Stack.Screen name="BlogList"          component={BlogListScreen} />

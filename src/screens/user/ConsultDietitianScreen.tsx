@@ -12,6 +12,7 @@ import {
   ScrollView,
   Modal,
   Pressable,
+  StatusBar,
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import dietitianApi, {
@@ -20,8 +21,8 @@ import dietitianApi, {
   type Specialization,
   type DietitianListParams,
 } from '../../api/dietitian'
-import AppHeader from '../../components/AppHeader'
 import { Colors, FontSize, LineHeight, FontWeight, Radius, Spacing } from '../../theme/colors'
+
 
 const PAGE_LIMIT = 12
 
@@ -82,6 +83,11 @@ export default function ConsultDietitianScreen({ navigation }: Props) {
   const [experience, setExperience]           = useState<string[]>([])
 
   const filtersRef = useRef('')
+
+  // Reload when this tab is pressed (handles both tab-switch and re-press of active tab)
+  useEffect(() => {
+    return navigation.addListener('tabPress', () => setRetryCount(c => c + 1))
+  }, [navigation])
 
   // Load specializations once
   useEffect(() => {
@@ -264,7 +270,7 @@ export default function ConsultDietitianScreen({ navigation }: Props) {
 
   return (
     <View style={styles.container}>
-      <AppHeader />
+      <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
 
       <View style={styles.topBar}>
         <Text style={styles.screenTitle}>Consult Dietitian</Text>
@@ -493,7 +499,7 @@ export default function ConsultDietitianScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background },
+  container: { flex: 1, backgroundColor: Colors.background, paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight ?? 0) : 0 },
 
   topBar: {
     paddingHorizontal: Spacing.lg,
@@ -556,13 +562,15 @@ const styles = StyleSheet.create({
       default: { shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, shadowRadius: 4, elevation: 2 },
     }),
   },
-  searchIcon:  { marginTop: 1 },
+  searchIcon:  {},
   searchInput: {
     flex: 1,
     height: 42,
     fontSize: FontSize.caption,
-    lineHeight: LineHeight.caption,
     color: Colors.text,
+    ...Platform.select({
+      android: { textAlignVertical: 'center', includeFontPadding: false },
+    }),
   },
   filterBtn: {
     width: 42,
@@ -789,9 +797,11 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
     paddingHorizontal: 12,
     fontSize: FontSize.body,
-    lineHeight: LineHeight.body,
     color: Colors.text,
     backgroundColor: Colors.background,
+    ...Platform.select({
+      android: { textAlignVertical: 'center', includeFontPadding: false },
+    }),
   },
   feeDash: {
     fontSize: FontSize.body,

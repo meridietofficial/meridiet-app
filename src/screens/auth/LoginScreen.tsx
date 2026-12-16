@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react'
 import {
-  View, Text, StyleSheet, TouchableOpacity, ScrollView,
-  KeyboardAvoidingView, Platform, Image, StatusBar, Animated,
-  useWindowDimensions,
+  View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator,
+  KeyboardAvoidingView, Platform, Image, StatusBar, Animated, Easing,
+  useWindowDimensions, Alert,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
+import * as Google from 'expo-auth-session/providers/google'
+import * as WebBrowser from 'expo-web-browser'
 import { useAuth } from '../../context/AuthContext'
 import authApi from '../../api/auth'
 import { ApiError } from '../../api/client'
@@ -14,6 +16,11 @@ import Button from '../../components/Button'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import type { RouteProp } from '@react-navigation/native'
 import type { AuthStackParamList } from '../../navigation/types'
+
+WebBrowser.maybeCompleteAuthSession()
+
+const GOOGLE_WEB_CLIENT_ID     = '930144610232-0hjq0pgqn43tsup086odsq7jd439svbn.apps.googleusercontent.com'
+const GOOGLE_ANDROID_CLIENT_ID = '930144610232-bsr1benbeno7anrj16fb9cfuuubu62tl.apps.googleusercontent.com'
 
 type Props = {
   navigation: NativeStackNavigationProp<AuthStackParamList, 'Login'>
@@ -31,18 +38,53 @@ export default function LoginScreen({ navigation, route }: Props) {
   const isDietitian = role === 'dietitian'
   const heroHeight  = Math.round(width * (isDietitian ? 311 / 393 : 232 / 393))
 
-  const [email,    setEmail]    = useState('')
-  const [password, setPassword] = useState('')
-  const [error,    setError]    = useState('')
-  const [loading,  setLoading]  = useState(false)
+  const [email,         setEmail]         = useState('')
+  const [password,      setPassword]      = useState('')
+  const [error,         setError]         = useState('')
+  const [loading,       setLoading]       = useState(false)
+  const [googleLoading, setGoogleLoading] = useState(false)
+
+  const [, googleResponse, promptGoogleAsync] = Google.useAuthRequest({
+    webClientId:     GOOGLE_WEB_CLIENT_ID,
+    androidClientId: GOOGLE_ANDROID_CLIENT_ID,
+  })
+
+  useEffect(() => {
+    if (googleResponse?.type === 'success') {
+      const accessToken = googleResponse.authentication?.accessToken
+      if (accessToken) handleGoogleSignIn(accessToken)
+    }
+  }, [googleResponse])
+
+  async function handleGoogleSignIn(accessToken: string) {
+    setGoogleLoading(true)
+    try {
+      const infoRes = await fetch('https://www.googleapis.com/userinfo/v2/me', {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      })
+      const googleUser = await infoRes.json()
+      const res = await authApi.googleLogin({
+        google_id:  googleUser.id,
+        email:      googleUser.email,
+        full_name:  googleUser.name,
+        avatar_url: googleUser.picture,
+        user_type:  role,
+      })
+      await saveAuth(res.data.user, res.data.token)
+    } catch (e) {
+      Alert.alert('Google Sign-In failed', e instanceof ApiError ? e.message : 'Please try again.')
+    } finally {
+      setGoogleLoading(false)
+    }
+  }
 
   const slideAnim = useRef(new Animated.Value(500)).current
   useEffect(() => {
-    Animated.spring(slideAnim, {
+    Animated.timing(slideAnim, {
       toValue: 0,
+      duration: 380,
       useNativeDriver: Platform.OS !== 'web',
-      tension: 60,
-      friction: 11,
+      easing: Easing.out(Easing.cubic),
     }).start()
   }, [])
 
@@ -64,15 +106,101 @@ export default function LoginScreen({ navigation, route }: Props) {
   }
 
   return (
-    <KeyboardAvoidingView
-      style={s.root}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
+    <View style={s.root}>
       <StatusBar barStyle="dark-content" backgroundColor={HERO_BG} />
 
-      {/* ── Hero ─────────────────────────────────────────── */}
-      <View style={s.hero}>
-        {/* Background illustration — anchored to bottom so it's flush with the sheet */}
+      {/* ── KAV occupies full screen ── */}
+      <KeyboardAvoidingView
+        style={s.kav}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        {/* Spacer reserves the hero area; sheet (flex:1) fills only the remaining space below */}
+        <View style={{ height: heroHeight + 60 }} />
+        <Animated.View style={[s.sheet, { transform: [{ translateY: slideAnim }] }]}>
+          <View style={s.handle} />
+
+          <ScrollView
+            style={{ flex: 1 }}
+            contentContainerStyle={[s.sheetContent, { paddingBottom: Math.max(insets.bottom + 24, 32) }]}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            bounces={false}
+          >
+            <Text style={s.title}>Welcome Back</Text>
+            <Text style={s.subtitle}>Login to continue healthy journey.</Text>
+
+            <View style={s.form}>
+              <Input
+                label="Email or Phone"
+                placeholder="Enter your details"
+                keyboardType="email-address"
+                icon="mail-outline"
+                value={email}
+                onChangeText={setEmail}
+              />
+              <Input
+                label="Password"
+                placeholder="Enter your password"
+                isPassword
+                icon="lock-closed-outline"
+                value={password}
+                onChangeText={setPassword}
+              />
+
+              {error ? <Text style={s.errorText}>{error}</Text> : null}
+
+              <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')}>
+                <Text style={s.forgotLink}>Forgot password?</Text>
+              </TouchableOpacity>
+
+              <Button
+                label="Login"
+                onPress={handleLogin}
+                loading={loading}
+                fullWidth
+                style={s.loginBtn}
+                textStyle={s.loginBtnText}
+              />
+
+              <TouchableOpacity
+                style={[s.socialBtn, googleLoading && s.socialBtnDisabled]}
+                activeOpacity={0.8}
+                onPress={() => promptGoogleAsync()}
+                disabled={googleLoading}
+              >
+                {googleLoading
+                  ? <ActivityIndicator size="small" color="#EA4335" />
+                  : <Ionicons name="logo-google" size={20} color="#EA4335" />
+                }
+                <Text style={s.socialBtnText}>Continue with Google</Text>
+              </TouchableOpacity>
+
+              {Platform.OS === 'ios' && (
+                <TouchableOpacity style={s.socialBtn} activeOpacity={0.8}>
+                  <Ionicons name="logo-apple" size={22} color="#000" />
+                  <Text style={s.socialBtnText}>Continue with Apple</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+
+            <Text style={s.signupText}>
+              Don't have an account?{' '}
+              <Text
+                style={s.signupLink}
+                onPress={() => isDietitian
+                  ? navigation.navigate('DietitianRegister')
+                  : navigation.navigate('Register', { role })
+                }
+              >
+                Register
+              </Text>
+            </Text>
+          </ScrollView>
+        </Animated.View>
+      </KeyboardAvoidingView>
+
+      {/* ── Hero rendered AFTER KAV so it paints on top of the sheet ── */}
+      <View style={[s.hero, { height: heroHeight + 60 }]} pointerEvents="box-none">
         <Image
           source={isDietitian
             ? require('../../../assets/login-bg-dietitian.png')
@@ -80,8 +208,6 @@ export default function LoginScreen({ navigation, route }: Props) {
           style={[s.heroBg, { width, height: heroHeight }]}
           resizeMode="cover"
         />
-
-        {/* Logo and back button on top */}
         <Image
           source={require('../../../assets/splash-logo.png')}
           style={s.logo}
@@ -95,87 +221,25 @@ export default function LoginScreen({ navigation, route }: Props) {
           <Ionicons name="chevron-back" size={22} color={GREEN} />
         </TouchableOpacity>
       </View>
-
-      {/* ── Animated sheet — flows naturally below hero ── */}
-      <Animated.View style={[s.sheet, { transform: [{ translateY: slideAnim }] }]}>
-        {/* Handle */}
-        <View style={s.handle} />
-
-        <View style={[s.sheetContent, { paddingBottom: Math.max(insets.bottom + 20, 28) }]}>
-          <Text style={s.title}>Welcome Back</Text>
-          <Text style={s.subtitle}>Login to continue healthy journey.</Text>
-
-          <View style={s.form}>
-            <Input
-              label="Email or Phone"
-              placeholder="Enter your details"
-              keyboardType="email-address"
-              icon="mail-outline"
-              value={email}
-              onChangeText={setEmail}
-            />
-            <Input
-              label="Password"
-              placeholder="Enter your password"
-              isPassword
-              icon="lock-closed-outline"
-              value={password}
-              onChangeText={setPassword}
-            />
-
-            {error ? <Text style={s.errorText}>{error}</Text> : null}
-
-            <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')}>
-              <Text style={s.forgotLink}>Forgot password?</Text>
-            </TouchableOpacity>
-
-            <Button
-              label="Login"
-              onPress={handleLogin}
-              loading={loading}
-              fullWidth
-              style={s.loginBtn}
-              textStyle={s.loginBtnText}
-            />
-
-            <TouchableOpacity style={s.socialBtn} activeOpacity={0.8}>
-              <Ionicons name="logo-google" size={20} color="#EA4335" />
-              <Text style={s.socialBtnText}>Continue with Google</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity style={s.socialBtn} activeOpacity={0.8}>
-              <Ionicons name="logo-apple" size={22} color="#000" />
-              <Text style={s.socialBtnText}>Continue with Apple</Text>
-            </TouchableOpacity>
-          </View>
-
-          <Text style={s.signupText}>
-            Don't have an account?{' '}
-            <Text
-              style={s.signupLink}
-              onPress={() => isDietitian
-                ? navigation.navigate('DietitianRegister')
-                : navigation.navigate('Register', { role })
-              }
-            >
-              Register
-            </Text>
-          </Text>
-        </View>
-      </Animated.View>
-    </KeyboardAvoidingView>
+    </View>
   )
 }
 
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: HERO_BG },
-
-  /* ── Hero ── */
-  hero: {
+  root: {
     flex: 1,
     backgroundColor: HERO_BG,
+  },
+
+  /* Hero is absolutely positioned — keyboard changes never affect it */
+  hero: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
     alignItems: 'center',
     justifyContent: 'flex-end',
+    overflow: 'hidden',
   },
   backBtn: {
     position: 'absolute',
@@ -193,56 +257,58 @@ const s = StyleSheet.create({
   },
   heroBg: {
     position: 'absolute',
-    bottom: -70,
+    bottom: 0,
     left: 0,
   },
 
-  /* ── Sheet ── */
+  /* KAV fills full screen; hero (absolute) covers the top portion visually */
+  kav: {
+    flex: 1,
+  },
+
+  /* Sheet fills entire KAV — hero overlays the top, so white shows only below hero */
   sheet: {
+    flex: 1,
     backgroundColor: '#F7FAF7',
     borderTopLeftRadius: 50,
     borderTopRightRadius: 50,
     ...(Platform.OS !== 'web' ? {
       shadowColor: '#000',
-      shadowOffset: { width: 0, height: 0 },
-      shadowOpacity: 0.25,
-      shadowRadius: 4,
+      shadowOffset: { width: 0, height: -4 },
+      shadowOpacity: 0.08,
+      shadowRadius: 8,
       elevation: 12,
-    } : { boxShadow: '0px 0px 4px 0px rgba(0,0,0,0.25) inset' } as object),
+    } : { boxShadow: '0px -4px 8px rgba(0,0,0,0.08)' } as object),
   },
   handle: {
     width: 40, height: 4,
     borderRadius: 2,
-    backgroundColor: '#000',
+    backgroundColor: '#D0D5DD',
     alignSelf: 'center',
     marginTop: 12,
+    marginBottom: 4,
   },
   sheetContent: {
     paddingHorizontal: 36,
-    paddingTop: 20,
+    paddingTop: 16,
     gap: 16,
   },
 
   title: {
-    width: 232,
     fontSize: 32,
     lineHeight: 36,
     fontWeight: '700',
     color: '#202020',
     letterSpacing: -0.7,
     textAlign: 'center',
-    alignSelf: 'center',
   },
   subtitle: {
-    width: 234,
     fontSize: 14,
-    lineHeight: 24,
     fontWeight: '500',
     color: '#667085',
     letterSpacing: -0.7,
     textAlign: 'center',
-    alignSelf: 'center',
-    marginTop: -10,
+    marginTop: -6,
   },
 
   form: { gap: 14 },
@@ -271,7 +337,6 @@ const s = StyleSheet.create({
     lineHeight: 26,
     fontWeight: '700',
   },
-
   socialBtn: {
     height: 56,
     borderRadius: 9999,
@@ -283,19 +348,18 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     gap: 10,
   },
+  socialBtnDisabled: { opacity: 0.6 },
   socialBtnText: {
     fontSize: 16,
     fontWeight: '600',
     color: '#202020',
   },
-
   forgotLink: {
     fontSize: 14,
     color: GREEN,
     fontWeight: '600',
     textAlign: 'right',
   },
-
   signupText: {
     textAlign: 'center',
     fontSize: 15,

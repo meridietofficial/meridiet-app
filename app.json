@@ -13,7 +13,11 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.meridiet.app"
+      "bundleIdentifier": "com.meridiet.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "MeriDiet needs camera access for video consultations with your dietitian.",
+        "NSMicrophoneUsageDescription": "MeriDiet needs microphone access for video consultations with your dietitian."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -23,7 +27,9 @@
       "package": "com.meridiet.app",
       "usesCleartextTraffic": true,
       "permissions": [
-        "android.permission.RECORD_AUDIO"
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
       ]
     },
     "web": {
@@ -36,7 +42,8 @@
         {
           "photosPermission": "Allow MeriDiet to access your photos."
         }
-      ]
+      ],
+      "expo-font"
     ],
     "extra": {
       "eas": {

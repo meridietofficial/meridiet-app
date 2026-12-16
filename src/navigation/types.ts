@@ -1,3 +1,5 @@
+import type { Appointment } from '../api/appointment'
+
 export type AuthStackParamList = {
   RoleSelection: undefined
   Login: { role: 'user' | 'dietitian' }
@@ -13,13 +15,15 @@ export type UserTabParamList = {
   Home: undefined
   Consult: undefined
   DietPlan: undefined
+  Appointment: undefined
   Profile: undefined
-  Wallet: undefined
 }
 
 export type UserStackParamList = {
   Tabs: undefined
   DietitianProfile: { id: number }
+  AppointmentDetail: { appointment: Appointment }
+  VideoCall: { appId: string; channel: string; token: string; uid: number; appointmentId: number }
   MyAppointments: undefined
   ChangePassword: undefined
   BMICalculator: undefined

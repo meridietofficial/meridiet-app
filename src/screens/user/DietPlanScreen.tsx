@@ -31,13 +31,17 @@ type DietPlan = {
   created_at: string
 }
 
-export default function DietPlanScreen() {
+export default function DietPlanScreen({ navigation }: { navigation: any }) {
   const [forms, setForms]     = useState<DietFormEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError]     = useState('')
   const stackNav = useNavigation<NativeStackNavigationProp<UserStackParamList>>()
 
   useEffect(() => { loadForms() }, [])
+
+  useEffect(() => {
+    return navigation.addListener('tabPress', loadForms)
+  }, [navigation])
 
   async function loadForms() {
     setLoading(true)

@@ -20,11 +20,11 @@ type IconName = React.ComponentProps<typeof Ionicons>['name']
 const GREEN    = '#006E1B'
 const LIGHT_BG = '#EAF7ED'
 
-const QUICK_ACTIONS: { img: ReturnType<typeof require>; label: string; sub: string; tab: keyof UserTabParamList }[] = [
-  { img: require('../../../assets/qa-diet-plan.png'), label: 'AI Diet plan',        sub: 'Get your\npersonalized plan',  tab: 'DietPlan' },
+const QUICK_ACTIONS: { img: ReturnType<typeof require>; label: string; sub: string; tab: keyof UserTabParamList; stackScreen?: keyof UserStackParamList }[] = [
+  { img: require('../../../assets/qa-diet-plan.png'), label: 'AI Diet plan',      sub: 'Get your\npersonalized plan',  tab: 'DietPlan', stackScreen: 'DietForm' },
   { img: require('../../../assets/qa-consult.png'),   label: 'Consult Dietitian', sub: '1-on-1 online\nconsultation',  tab: 'Consult'  },
-  { img: require('../../../assets/qa-track.png'),     label: 'Track Progress',      sub: 'Monitor your\nhealth journey', tab: 'DietPlan' },
-  { img: require('../../../assets/qa-learn.png'),     label: 'Learn & Grow',        sub: 'Tips, articles\nand resources', tab: 'Profile'  },
+  { img: require('../../../assets/qa-track.png'),     label: 'Track Progress',    sub: 'Monitor your\nhealth journey', tab: 'DietPlan' },
+  // { img: require('../../../assets/qa-learn.png'),     label: 'Learn & Grow',        sub: 'Tips, articles\nand resources', tab: 'Profile'  },
 ]
 
 const TOOLS: { icon: IconName; label: string; sub: string; screen: keyof UserStackParamList }[] = [
@@ -110,7 +110,7 @@ export default function HomeScreen({ navigation }: Props) {
             <TouchableOpacity
               key={a.label}
               style={s.actionCard}
-              onPress={() => navigation.navigate(a.tab)}
+              onPress={() => a.stackScreen ? stackNav?.navigate(a.stackScreen) : navigation.navigate(a.tab)}
               activeOpacity={0.82}
             >
               <Image source={a.img} style={s.actionIcon} resizeMode="contain" />
@@ -186,6 +186,7 @@ export default function HomeScreen({ navigation }: Props) {
             bounces={false}
             overScrollMode="never"
             nestedScrollEnabled
+            contentContainerStyle={{ paddingBottom: 6 }}
           >
             {HOME_BLOGS.map((post, i) => (
               <TouchableOpacity
@@ -194,9 +195,16 @@ export default function HomeScreen({ navigation }: Props) {
                 onPress={() => stackNav?.navigate('BlogPost', { slug: post.slug })}
                 activeOpacity={0.85}
               >
-                <View style={[s.blogImg, { backgroundColor: BLOG_CARD_BG[i % BLOG_CARD_BG.length] }]} />
-                <Text style={s.blogTitle} numberOfLines={2}>{post.title}</Text>
-                <Text style={s.blogMeta}>{post.readTime}</Text>
+                {/* Inner clip layer keeps image within rounded corners without killing shadow */}
+                <View style={s.blogCardInner}>
+                  {post.coverImage ? (
+                    <Image source={post.coverImage} style={s.blogImg} resizeMode="cover" />
+                  ) : (
+                    <View style={[s.blogImg, { backgroundColor: BLOG_CARD_BG[i % BLOG_CARD_BG.length] }]} />
+                  )}
+                  <Text style={s.blogTitle} numberOfLines={2}>{post.title}</Text>
+                  <Text style={s.blogMeta}>{post.readTime}</Text>
+                </View>
               </TouchableOpacity>
             ))}
           </ScrollView>
@@ -392,12 +400,17 @@ const s = StyleSheet.create({
   blogCard: {
     width: 165,
     borderRadius: 16,
-    overflow: 'hidden',
     backgroundColor: '#fff',
     ...Platform.select({
       web:     { boxShadow: '0px 2px 8px rgba(0,0,0,0.06)' } as object,
       default: { shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 2 },
     }),
+  },
+  /* Inner layer clips image to rounded corners without touching the outer shadow */
+  blogCardInner: {
+    borderRadius: 16,
+    overflow: 'hidden',
+    backgroundColor: '#fff',
   },
   blogImg:   { width: '100%', height: 105 },
   blogTitle: { fontSize: 12, fontWeight: '600', color: '#202020', paddingHorizontal: 10, paddingTop: 8, lineHeight: 17 },

@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react'
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity,
-  TextInput, Platform, StatusBar, ScrollView,
+  TextInput, Platform, StatusBar, ScrollView, Image,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
@@ -145,10 +145,14 @@ export default function BlogListScreen({ navigation }: Props) {
               onPress={() => navigation.navigate('BlogPost', { slug: post.slug })}
               activeOpacity={0.85}
             >
-              {/* Coloured top strip */}
-              <View style={[s.cardBanner, { backgroundColor: bg }]}>
-                <Ionicons name="newspaper-outline" size={28} color={color} style={{ opacity: 0.55 }} />
-              </View>
+              {/* Cover image or coloured placeholder */}
+              {post.coverImage ? (
+                <Image source={post.coverImage} style={s.cardBanner} resizeMode="cover" />
+              ) : (
+                <View style={[s.cardBanner, { backgroundColor: bg }]}>
+                  <Ionicons name="newspaper-outline" size={28} color={color} style={{ opacity: 0.55 }} />
+                </View>
+              )}
 
               <View style={s.cardBody}>
                 <View style={[s.catBadge, { backgroundColor: color + '18' }]}>
@@ -229,7 +233,7 @@ const s = StyleSheet.create({
       default: { shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.07, shadowRadius: 10, elevation: 3 },
     }),
   },
-  cardBanner: { height: 72, alignItems: 'center', justifyContent: 'center' },
+  cardBanner: { width: '100%', height: 180, alignItems: 'center', justifyContent: 'center' },
   cardBody:   { padding: 14 },
 
   catBadge: {

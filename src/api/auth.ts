@@ -47,6 +47,9 @@ const authApi = {
 
   resendOtp: (body: { phone_code: string; phone_number: string }) =>
     apiClient.apiPost<MessageResponse>(ENDPOINTS.auth.resendOtp, body),
+
+  googleLogin: (body: { google_id: string; email: string; full_name: string; avatar_url?: string; user_type: string }) =>
+    apiClient.apiPost<AuthResponse>(ENDPOINTS.auth.google, body),
 }
 
 export default authApi

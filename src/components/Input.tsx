@@ -5,6 +5,7 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
+  Platform,
   type TextInputProps,
   type ViewStyle,
 } from 'react-native'
@@ -89,9 +90,14 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 52,
     paddingRight: 12,
-    paddingVertical: 16.5,
-    fontSize: FontSize.body, lineHeight: LineHeight.body,
+    fontSize: FontSize.body,
     color: Colors.text,
+    // lineHeight must NOT be set on TextInput — causes text to jump on Android
+    ...Platform.select({
+      ios:     { paddingVertical: 16.5 },
+      android: { paddingVertical: 0, textAlignVertical: 'center', includeFontPadding: false },
+      default: { paddingVertical: 16.5 },
+    }),
   },
   inputNoIcon: {
     paddingLeft: 16,

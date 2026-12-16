@@ -7,17 +7,48 @@ export type Appointment = {
   id: number
   dietitian_id: number
   user_id: number
-  date: string
+  name: string
+  email: string
+  phone: string
+  appointment_date: string
   slot: string
+  duration: number
+  session_type: 'video_call' | 'in_person' | 'chat'
+  fee: number
+  currency: string
   status: AppointmentStatus
-  type: 'online' | 'offline'
-  notes?: string
-  client_name?: string
-  client_avatar?: string | null
-  dietitian_name?: string
-  dietitian_avatar?: string | null
-  fee?: number
+  payment_status: string
+  payment_id: string | null
+  order_id: string | null
+  notes: string | null
+  missed_reason: string | null
+  user_rating: number | null
+  user_review: string | null
+  user_reviewed_at: string | null
+  is_follow_up: 0 | 1
+  parent_appointment_id: number | null
+  follow_up_type: 'paid' | 'free' | null
+  agora_channel_name: string | null
+  video_call_status: string | null
+  recording_url: string | null
+  call_started_at: string | null
+  call_ended_at: string | null
+  call_duration_seconds: number | null
   created_at: string
+  updated_at: string
+  dietitian: {
+    id: number
+    full_name: string
+    avatar_url: string | null
+    city: string
+    state: string
+  }
+  diet_plan: {
+    id: number
+    status: string
+    pdf_url: string | null
+  } | null
+  join_url?: string | null
 }
 
 export type DashboardStats = {
@@ -99,6 +130,48 @@ const appointmentApi = {
     apiClient.apiPost<{ success: true; message: string }>(
       ENDPOINTS.appointment.failed,
       { razorpay_order_id: orderId }
+    ),
+
+  // Test endpoints — always use Razorpay test credentials regardless of server config
+  testCreateOrder: (body: { dietitian_id: number; appointment_date: string; slot: string; name: string; email?: string; phone?: string; notes?: string; coupon_code?: string }) =>
+    apiClient.apiPost<{ success: true; data: { order_id: string; key_id: string; amount: number; currency: string; appointment_id: number } }>(
+      ENDPOINTS.appointment.testCreateOrder,
+      body
+    ),
+
+  testVerifyPayment: (data: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) =>
+    apiClient.apiPost<{ success: true; message: string }>(
+      ENDPOINTS.appointment.testVerify,
+      data
+    ),
+
+  testFailedPayment: (orderId: string) =>
+    apiClient.apiPost<{ success: true; message: string }>(
+      ENDPOINTS.appointment.testFailed,
+      { razorpay_order_id: orderId }
+    ),
+
+  joinCall: (id: number) =>
+    apiClient.apiPost<{
+      success: true
+      data: {
+        channel_name: string
+        token: string
+        uid: number
+        app_id: string
+        expires_at: number
+        max_duration_seconds: number
+        meet_url: string
+      }
+    }>(
+      `${ENDPOINTS.appointment.joinCall}/${id}/join-call`,
+      {}
+    ),
+
+  leaveCall: (id: number) =>
+    apiClient.apiPost<{ success: true }>(
+      `${ENDPOINTS.appointment.leaveCall}/${id}/leave-call`,
+      {}
     ),
 }
 

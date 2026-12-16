@@ -15,6 +15,7 @@ export interface BlogPost {
   author: string
   category: string
   readTime: string
+  coverImage?: ReturnType<typeof require>
   content: BlogBlock[]
 }
 
@@ -27,6 +28,7 @@ const BLOGS: BlogPost[] = [
     author: 'MeriDiet Editorial Team',
     category: 'Nutrition Basics',
     readTime: '8 min read',
+    coverImage: require('../../assets/blogs/blog-personalized-diet-plan.png'),
     content: [
       {
         type: 'p',
@@ -282,6 +284,7 @@ const BLOGS: BlogPost[] = [
     author: 'MeriDiet Editorial Team',
     category: 'Weight Loss',
     readTime: '7 min read',
+    coverImage: require('../../assets/blogs/blog-roti-rice-weight-loss.png'),
     content: [
       {
         type: 'p',
@@ -451,6 +454,7 @@ const BLOGS: BlogPost[] = [
     author: 'MeriDiet Editorial Team',
     category: 'Weight Loss',
     readTime: '7 min read',
+    coverImage: require('../../assets/blogs/blog-is-rice-bad.png'),
     content: [
       {
         type: 'p',
@@ -601,6 +605,7 @@ const BLOGS: BlogPost[] = [
     author: 'MeriDiet Editorial Team',
     category: 'Nutrition Basics',
     readTime: '8 min read',
+    coverImage: require('../../assets/blogs/blog-high-protein-foods.png'),
     content: [
       {
         type: 'p',
@@ -770,6 +775,7 @@ const BLOGS: BlogPost[] = [
     author: 'MeriDiet Editorial Team',
     category: 'Health Conditions',
     readTime: '9 min read',
+    coverImage: require('../../assets/blogs/blog-pcos-diet.png'),
     content: [
       {
         type: 'p',
@@ -993,6 +999,7 @@ const BLOGS: BlogPost[] = [
     author: 'MeriDiet Editorial Team',
     category: 'Tools & Calculators',
     readTime: '7 min read',
+    coverImage: require('../../assets/blogs/blog-what-is-bmi.png'),
     content: [
       {
         type: 'p',
@@ -1163,6 +1170,7 @@ const BLOGS: BlogPost[] = [
     author: 'MeriDiet Editorial Team',
     category: 'Weight Loss',
     readTime: '8 min read',
+    coverImage: require('../../assets/blogs/blog-how-many-calories.png'),
     content: [
       {
         type: 'p',
@@ -1370,6 +1378,7 @@ const BLOGS: BlogPost[] = [
     author: 'MeriDiet Editorial Team',
     category: 'Weight Loss',
     readTime: '8 min read',
+    coverImage: require('../../assets/blogs/blog-calorie-deficit.png'),
     content: [
       {
         type: 'p',
@@ -1567,6 +1576,7 @@ const BLOGS: BlogPost[] = [
     author: 'MeriDiet Editorial Team',
     category: 'Weight Loss',
     readTime: '9 min read',
+    coverImage: require('../../assets/blogs/blog-not-losing-weight.png'),
     content: [
       {
         type: 'p',
@@ -1756,6 +1766,7 @@ const BLOGS: BlogPost[] = [
     author: 'MeriDiet Editorial Team',
     category: 'Weight Loss',
     readTime: '9 min read',
+    coverImage: require('../../assets/blogs/blog-belly-fat.png'),
     content: [
       {
         type: 'p',
@@ -1946,6 +1957,7 @@ const BLOGS: BlogPost[] = [
     author: 'MeriDiet Editorial Team',
     category: 'Indian Foods & Nutrition',
     readTime: '7 min read',
+    coverImage: require('../../assets/blogs/blog-is-dal-good.png'),
     content: [
       {
         type: 'p',
@@ -2129,6 +2141,7 @@ const BLOGS: BlogPost[] = [
     author: 'MeriDiet Editorial Team',
     category: 'Indian Food',
     readTime: '7 min read',
+    coverImage: require('../../assets/blogs/blog-best-indian-foods.png'),
     content: [
       {
         type: 'p',
@@ -2339,6 +2352,7 @@ const BLOGS: BlogPost[] = [
     author: 'MeriDiet Editorial Team',
     category: 'Medical Nutrition',
     readTime: '9 min read',
+    coverImage: require('../../assets/blogs/blog-diabetes-diet.png'),
     content: [
       {
         type: 'p',
@@ -2442,6 +2456,7 @@ const BLOGS: BlogPost[] = [
     author: 'MeriDiet Editorial Team',
     category: 'Medical Nutrition',
     readTime: '8 min read',
+    coverImage: require('../../assets/blogs/blog-thyroid-diet.png'),
     content: [
       {
         type: 'p',
@@ -2551,6 +2566,7 @@ const BLOGS: BlogPost[] = [
     author: 'MeriDiet Editorial Team',
     category: 'Medical Nutrition',
     readTime: '8 min read',
+    coverImage: require('../../assets/blogs/blog-blood-pressure-diet.png'),
     content: [
       {
         type: 'p',
@@ -2642,6 +2658,7 @@ const BLOGS: BlogPost[] = [
     author: 'MeriDiet Editorial Team',
     category: 'Nutrition Basics',
     readTime: '6 min read',
+    coverImage: require('../../assets/blogs/blog-what-is-bmr.png'),
     content: [
       {
         type: 'p',
@@ -2736,6 +2753,7 @@ const BLOGS: BlogPost[] = [
     author: 'MeriDiet Editorial Team',
     category: 'Nutrition Basics',
     readTime: '6 min read',
+    coverImage: require('../../assets/blogs/blog-what-is-tdee.png'),
     content: [
       {
         type: 'p',
@@ -2827,6 +2845,7 @@ const BLOGS: BlogPost[] = [
     author: 'MeriDiet Editorial Team',
     category: 'Indian Food',
     readTime: '6 min read',
+    coverImage: require('../../assets/blogs/blog-indian-breakfast.png'),
     content: [
       {
         type: 'p',
@@ -2925,6 +2944,7 @@ const BLOGS: BlogPost[] = [
     author: 'MeriDiet Editorial Team',
     category: 'Indian Food',
     readTime: '5 min read',
+    coverImage: require('../../assets/blogs/blog-evening-snacks.png'),
     content: [
       {
         type: 'p',
@@ -3008,6 +3028,7 @@ const BLOGS: BlogPost[] = [
     author: 'MeriDiet Editorial Team',
     category: 'Lifestyle',
     readTime: '7 min read',
+    coverImage: require('../../assets/blogs/blog-meal-planning.png'),
     content: [
       {
         type: 'p',
@@ -3089,6 +3110,7 @@ const BLOGS: BlogPost[] = [
     author: 'MeriDiet Editorial Team',
     category: 'Nutrition Basics',
     readTime: '7 min read',
+    coverImage: require('../../assets/blogs/blog-diet-myths.png'),
     content: [
       {
         type: 'p',
@@ -3174,6 +3196,7 @@ const BLOGS: BlogPost[] = [
     author: 'MeriDiet Editorial Team',
     category: 'Nutrition Basics',
     readTime: '6 min read',
+    coverImage: require('../../assets/blogs/blog-late-night-eating.png'),
     content: [
       {
         type: 'p',
@@ -3263,6 +3286,7 @@ const BLOGS: BlogPost[] = [
     author: 'MeriDiet Editorial Team',
     category: 'Indian Food',
     readTime: '6 min read',
+    coverImage: require('../../assets/blogs/blog-is-ghee-bad.png'),
     content: [
       {
         type: 'p',
@@ -3348,6 +3372,7 @@ const BLOGS: BlogPost[] = [
     author: 'MeriDiet Editorial Team',
     category: 'Weight Loss',
     readTime: '7 min read',
+    coverImage: require('../../assets/blogs/blog-crash-diets.png'),
     content: [
       {
         type: 'p',
@@ -3429,6 +3454,7 @@ const BLOGS: BlogPost[] = [
     author: 'MeriDiet Editorial Team',
     category: 'Lifestyle',
     readTime: '5 min read',
+    coverImage: require('../../assets/blogs/blog-water-intake.png'),
     content: [
       {
         type: 'p',

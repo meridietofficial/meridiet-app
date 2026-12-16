@@ -229,7 +229,7 @@ export default function DietitianProfileScreen({ route, navigation }: Props) {
     }
     setBooking(true)
     try {
-      const res = await appointmentApi.createOrder({
+      const res = await appointmentApi.testCreateOrder({
         dietitian_id: id,
         appointment_date: selectedDate,
         slot: selectedSlot,
@@ -243,7 +243,7 @@ export default function DietitianProfileScreen({ route, navigation }: Props) {
           key_id, order_id, amount, currency, profile?.full_name ?? '',
           async (response) => {
             try {
-              await appointmentApi.verifyPayment({
+              await appointmentApi.testVerifyPayment({
                 razorpay_order_id:   response.razorpay_order_id,
                 razorpay_payment_id: response.razorpay_payment_id,
                 razorpay_signature:  response.razorpay_signature,
@@ -260,7 +260,7 @@ export default function DietitianProfileScreen({ route, navigation }: Props) {
             }
           },
           async (orderId) => {
-            await appointmentApi.failedPayment(orderId).catch(() => {})
+            await appointmentApi.testFailedPayment(orderId).catch(() => {})
             setTimeout(() => Alert.alert('Payment Failed', 'Your payment could not be processed. Please try again.'), 400)
           },
           () => {},
@@ -281,7 +281,7 @@ export default function DietitianProfileScreen({ route, navigation }: Props) {
 
     if (msg.type === 'success') {
       try {
-        await appointmentApi.verifyPayment({
+        await appointmentApi.testVerifyPayment({
           razorpay_order_id:   msg.razorpay_order_id!,
           razorpay_payment_id: msg.razorpay_payment_id!,
           razorpay_signature:  msg.razorpay_signature!,
@@ -299,7 +299,7 @@ export default function DietitianProfileScreen({ route, navigation }: Props) {
         setTimeout(() => Alert.alert('Error', err.message ?? 'Payment verification failed. Please contact support.'), 400)
       }
     } else if (msg.type === 'failed') {
-      await appointmentApi.failedPayment(msg.order_id!).catch(() => {})
+      await appointmentApi.testFailedPayment(msg.order_id!).catch(() => {})
       setPaymentHtml(null)
       setTimeout(() => Alert.alert('Payment Failed', 'Your payment could not be processed. Please try again.'), 400)
     } else if (msg.type === 'dismissed') {
@@ -812,7 +812,7 @@ const s = StyleSheet.create({
     borderTopLeftRadius: 24, borderTopRightRadius: 24,
     paddingHorizontal: Spacing.md,
     paddingTop: 12, paddingBottom: 24,
-    maxHeight: '75%',
+    height: '75%',
   },
   sheetHandle:  { width: 40, height: 4, borderRadius: 2, backgroundColor: Colors.border, alignSelf: 'center', marginBottom: 12 },
   sheetTitle:   { fontSize: FontSize.body, fontWeight: FontWeight.bold, color: Colors.text, textAlign: 'center', marginBottom: 16 },
