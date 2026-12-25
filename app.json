@@ -2,6 +2,7 @@
   "expo": {
     "name": "MeriDiet",
     "slug": "meridiet-app",
+    "scheme": "meridiet",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -25,11 +26,15 @@
         "backgroundColor": "#1a7f5a"
       },
       "package": "com.meridiet.app",
+      "googleServicesFile": "./google-services.json",
       "usesCleartextTraffic": true,
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.RECORD_AUDIO",
-        "android.permission.MODIFY_AUDIO_SETTINGS"
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.VIBRATE",
+        "android.permission.POST_NOTIFICATIONS"
       ]
     },
     "web": {
@@ -43,7 +48,17 @@
           "photosPermission": "Allow MeriDiet to access your photos."
         }
       ],
-      "expo-font"
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#006E1B",
+          "defaultChannel": "default"
+        }
+      ],
+      "expo-font",
+      "expo-status-bar",
+      "expo-web-browser"
     ],
     "extra": {
       "eas": {

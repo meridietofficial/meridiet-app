@@ -2,11 +2,12 @@ import React, { useState, useEffect } from 'react'
 import { NavigationContainer } from '@react-navigation/native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useAuth } from '../context/AuthContext'
-import SplashScreen       from '../screens/SplashScreen'
-import WelcomeScreen      from '../screens/WelcomeScreen'
-import AuthNavigator      from './AuthNavigator'
-import UserNavigator      from './UserNavigator'
-import DietitianNavigator from './DietitianNavigator'
+import SplashScreen            from '../screens/SplashScreen'
+import WelcomeScreen           from '../screens/WelcomeScreen'
+import AuthNavigator           from './AuthNavigator'
+import UserNavigator           from './UserNavigator'
+import DietitianNavigator      from './DietitianNavigator'
+import NotificationListener    from '../components/NotificationListener'
 
 type Phase = 'splash' | 'welcome' | 'app'
 
@@ -44,6 +45,7 @@ export default function AppNavigator() {
         ? <DietitianNavigator />
         : <UserNavigator />
       }
+      {user && user.role === 'user' && <NotificationListener />}
     </NavigationContainer>
   )
 }

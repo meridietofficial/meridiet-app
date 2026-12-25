@@ -21,6 +21,10 @@ import CalorieCalculatorScreen  from '../screens/user/CalorieCalculatorScreen'
 import BlogListScreen           from '../screens/user/BlogListScreen'
 import BlogPostScreen           from '../screens/user/BlogPostScreen'
 import DietFormScreen           from '../screens/user/DietFormScreen'
+import WalletScreen             from '../screens/user/WalletScreen'
+import ChangePasswordScreen     from '../screens/user/ChangePasswordScreen'
+import DeleteAccountScreen      from '../screens/user/DeleteAccountScreen'
+import NotificationScreen       from '../screens/user/NotificationScreen'
 
 import type { UserTabParamList, UserStackParamList } from './types'
 
@@ -176,6 +180,10 @@ export default function UserNavigator() {
       <Stack.Screen name="DietitianProfile"   component={DietitianProfileScreen} />
       <Stack.Screen name="AppointmentDetail" component={AppointmentDetailScreen} />
       <Stack.Screen name="VideoCall"         component={VideoCallScreen} options={{ orientation: 'portrait' }} />
+      <Stack.Screen name="Wallet"            component={WalletScreen} />
+      <Stack.Screen name="ChangePassword"   component={ChangePasswordScreen} />
+      <Stack.Screen name="DeleteAccount"    component={DeleteAccountScreen} />
+      <Stack.Screen name="Notifications"    component={NotificationScreen} />
       <Stack.Screen name="BMICalculator"     component={BMICalculatorScreen} />
       <Stack.Screen name="CalorieCalculator" component={CalorieCalculatorScreen} />
       <Stack.Screen name="BlogList"          component={BlogListScreen} />

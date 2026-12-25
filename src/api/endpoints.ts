@@ -16,9 +16,14 @@ const ENDPOINTS = {
     myAll:  '/diet-form/my/all',
   },
   user: {
-    profile:        '/user/profile',
-    updateAvatar:   '/user/avatar',
-    changePassword: '/user/change-password',
+    profile:              '/user/profile',
+    updateAvatar:         '/user/avatar',
+    changePassword:       '/user/change-password',
+    deleteAccount:        '/user/account',
+    deviceToken:          '/user/device-token',
+    notifications:        '/user/notifications',
+    notificationsUnread:  '/user/notifications/unread-count',
+    notificationsReadAll: '/user/notifications/read-all',
   },
   dietitian: {
     register:         '/dietitian/register',
@@ -38,9 +43,10 @@ const ENDPOINTS = {
     validate: '/coupons/validate',
   },
   payment: {
-    createOrder: '/payment/create-order',
-    verify:      '/payment/verify',
-    failed:      '/payment/failed',
+    createOrder:       '/payment/create-order',
+    verify:            '/payment/verify',
+    failed:            '/payment/failed',
+    purchaseWithWallet:'/payment/purchase-with-wallet',
   },
   wallet: {
     balance:      '/wallet/balance',
@@ -59,6 +65,7 @@ const ENDPOINTS = {
     testCreateOrder:  '/appointments/test-create-order',
     testVerify:       '/appointments/test-verify',
     testFailed:       '/appointments/test-failed',
+    bookWithWallet:   '/appointments/book-with-wallet',
     my:               '/appointments/my',
     dietitianList:    '/appointments/dietitian',
     single:           '/appointments',
@@ -105,6 +112,10 @@ const ENDPOINTS = {
   },
   banks: {
     list: '/banks',
+  },
+  blogs: {
+    list:   '/blogs',
+    single: '/blogs',
   },
 } as const
 

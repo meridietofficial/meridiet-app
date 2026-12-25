@@ -12,9 +12,11 @@ import {
 import { LinearGradient } from 'expo-linear-gradient'
 import earningsApi, { type EarningsSummary, type Transaction } from '../../api/earnings'
 import AppHeader from '../../components/AppHeader'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Colors, FontSize, LineHeight, FontWeight, Radius, Spacing } from '../../theme/colors'
 
 export default function EarningsScreen() {
+  const insets = useSafeAreaInsets()
   const [summary, setSummary]         = useState<EarningsSummary | null>(null)
   const [transactions, setTransactions] = useState<Transaction[]>([])
   const [loading, setLoading]         = useState(true)
@@ -46,7 +48,7 @@ export default function EarningsScreen() {
     <View style={styles.container}>
       <AppHeader />
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 100 }]}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={Colors.primary} />}
       >
@@ -101,7 +103,7 @@ export default function EarningsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
   center:    { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  content:   { gap: 16, paddingBottom: 40 },
+  content:   { gap: 16 },
   headerGrad: {
     paddingTop: 60,
     paddingBottom: 32,

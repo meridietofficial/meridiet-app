@@ -15,13 +15,13 @@ import { AuthProvider } from './src/context/AuthContext'
 import { ToastProvider } from './src/components/Toast'
 import AppNavigator from './src/navigation/AppNavigator'
 import logoutSignal from './src/utils/logoutSignal'
+import { setupNotificationHandler } from './src/services/pushSetup'
 
 export default function App() {
   const [appKey, setAppKey] = useState(0)
   useEffect(() => {
-    // When logout fires, increment appKey → AuthProvider remounts with clean state
-    // → NavigationContainer remounts → WelcomeScreen is shown
     logoutSignal.register(() => setAppKey(k => k + 1))
+    setupNotificationHandler()
   }, [])
 
   return (

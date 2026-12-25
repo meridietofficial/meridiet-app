@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import type { AuthUser } from '../api/auth'
 import { registerSessionExpiredHandler } from '../api/client'
 import logoutSignal from '../utils/logoutSignal'
+import { registerPushToken } from '../services/pushSetup'
 
 type AuthCtx = {
   user: AuthUser | null
@@ -39,6 +40,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ['meri_diet_token', token],
       ['meri_diet_user', JSON.stringify(user)],
     ])
+    // Register push token after every login/register — non-blocking
+    registerPushToken().catch(() => {})
   }
 
   async function updateUser(user: AuthUser) {

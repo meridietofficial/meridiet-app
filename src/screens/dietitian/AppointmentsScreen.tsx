@@ -12,11 +12,13 @@ import {
 } from 'react-native'
 import appointmentApi, { type Appointment } from '../../api/appointment'
 import AppHeader from '../../components/AppHeader'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Colors, FontSize, LineHeight, FontWeight, Radius, Spacing } from '../../theme/colors'
 
 const STATUS_FILTERS = ['all', 'pending', 'confirmed', 'completed', 'cancelled']
 
 export default function AppointmentsScreen({ navigation }: any) {
+  const insets = useSafeAreaInsets()
   const [appointments, setAppointments] = useState<Appointment[]>([])
   const [filter, setFilter]             = useState('all')
   const [loading, setLoading]           = useState(true)
@@ -112,7 +114,7 @@ export default function AppointmentsScreen({ navigation }: any) {
           data={appointments}
           keyExtractor={a => String(a.id)}
           renderItem={renderAppt}
-          contentContainerStyle={styles.list}
+          contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 100 }]}
           showsVerticalScrollIndicator={false}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={Colors.primary} />}
           ListEmptyComponent={

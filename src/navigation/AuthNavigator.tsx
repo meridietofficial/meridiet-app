@@ -16,8 +16,8 @@ const Stack = createNativeStackNavigator<AuthStackParamList>()
 export default function AuthNavigator() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="RoleSelection"  component={RoleSelectionScreen} />
       <Stack.Screen name="Login"          component={LoginScreen} />
+      <Stack.Screen name="RoleSelection"  component={RoleSelectionScreen} />
       <Stack.Screen name="Register"          component={RegisterScreen} />
       <Stack.Screen name="OtpVerification"      component={OtpVerificationScreen} />
       <Stack.Screen name="RegistrationComplete" component={RegistrationCompleteScreen} />

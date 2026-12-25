@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView,
-  TextInput, Modal, FlatList, Platform, Image, StatusBar,
+  TextInput, Modal, FlatList, Platform, Image, StatusBar, Linking,
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -421,7 +421,10 @@ export default function DietitianRegisterScreen({ navigation }: Props) {
                 {termsOk && <Ionicons name="checkmark" size={12} color="#fff" />}
               </View>
               <Text style={s.termsText}>
-                I agree to the <Text style={s.termsLink}>Terms of Service</Text> and <Text style={s.termsLink}>Privacy Policy</Text>
+                I agree to the{' '}
+                <Text style={s.termsLink} onPress={() => Linking.openURL('https://www.meridiet.com/terms-conditions')}>Terms of Service</Text>
+                {' '}and{' '}
+                <Text style={s.termsLink} onPress={() => Linking.openURL('https://www.meridiet.com/privacy-policy')}>Privacy Policy</Text>
               </Text>
             </TouchableOpacity>
           </View>

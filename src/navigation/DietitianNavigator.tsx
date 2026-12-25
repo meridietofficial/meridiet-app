@@ -4,12 +4,15 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs'
 import { Ionicons } from '@expo/vector-icons'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Colors, FontSize, Radius } from '../theme/colors'
 
 import DashboardScreen        from '../screens/dietitian/DashboardScreen'
 import AppointmentsScreen     from '../screens/dietitian/AppointmentsScreen'
 import EarningsScreen         from '../screens/dietitian/EarningsScreen'
 import DietitianProfileScreen from '../screens/dietitian/ProfileScreen'
+import DietitianWalletScreen          from '../screens/dietitian/WalletScreen'
+import DietitianChangePasswordScreen  from '../screens/dietitian/ChangePasswordScreen'
 
 import type { DietitianTabParamList, DietitianStackParamList } from './types'
 
@@ -31,8 +34,9 @@ function PlaceholderScreen() {
 }
 
 function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
+  const insets = useSafeAreaInsets()
   return (
-    <View style={styles.tabBarWrap}>
+    <View style={[styles.tabBarWrap, { paddingBottom: insets.bottom + 12 }]}>
       <View style={styles.tabBar}>
         {state.routes.map((route, index) => {
           const focused = state.index === index
@@ -86,7 +90,9 @@ function DietitianTabs() {
 export default function DietitianNavigator() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="Tabs" component={DietitianTabs} />
+      <Stack.Screen name="Tabs"            component={DietitianTabs} />
+      <Stack.Screen name="DietitianWallet" component={DietitianWalletScreen} />
+      <Stack.Screen name="ChangePassword"  component={DietitianChangePasswordScreen} />
     </Stack.Navigator>
   )
 }
@@ -94,7 +100,6 @@ export default function DietitianNavigator() {
 const styles = StyleSheet.create({
   tabBarWrap: {
     paddingHorizontal: 16,
-    paddingBottom: Platform.OS === 'ios' ? 24 : 12,
     paddingTop: 8,
     backgroundColor: 'transparent',
   },

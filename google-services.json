@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "964446316780",
+    "project_id": "meridiet-a8baa",
+    "storage_bucket": "meridiet-a8baa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:964446316780:android:a77c1c89372ab3f25bddc9",
+        "android_client_info": {
+          "package_name": "com.meridiet.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDXDOJfI7NTOPwlfu2qLybG3NhdtSNbbiw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

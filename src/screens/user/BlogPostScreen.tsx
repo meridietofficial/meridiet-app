@@ -1,14 +1,14 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  Platform, StatusBar, Image,
+  Platform, StatusBar, Image, ActivityIndicator,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import type { RouteProp } from '@react-navigation/native'
 import type { UserStackParamList } from '../../navigation/types'
-import BLOGS, { type BlogBlock, type BlogPost } from '../../data/blogs'
+import blogApi, { type BlogBlock, type BlogDetail } from '../../api/blogApi'
 
 type Props = {
   navigation: NativeStackNavigationProp<UserStackParamList, 'BlogPost'>
@@ -138,12 +138,29 @@ function RenderBlock({ block }: { block: BlogBlock }) {
 
 export default function BlogPostScreen({ navigation, route }: Props) {
   const insets = useSafeAreaInsets()
-  const post: BlogPost | undefined = BLOGS.find(b => b.slug === route.params.slug)
+  const [post,    setPost]    = useState<BlogDetail | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error,   setError]   = useState('')
 
-  if (!post) {
+  useEffect(() => {
+    blogApi.getBySlug(route.params.slug)
+      .then(res => setPost(res.data ?? null))
+      .catch(() => setError('Article not found.'))
+      .finally(() => setLoading(false))
+  }, [route.params.slug])
+
+  if (loading) {
     return (
       <View style={[s.root, { paddingTop: insets.top, alignItems: 'center', justifyContent: 'center' }]}>
-        <Text style={{ color: '#667085' }}>Article not found.</Text>
+        <ActivityIndicator size="large" color={GREEN} />
+      </View>
+    )
+  }
+
+  if (error || !post) {
+    return (
+      <View style={[s.root, { paddingTop: insets.top, alignItems: 'center', justifyContent: 'center' }]}>
+        <Text style={{ color: '#667085' }}>{error || 'Article not found.'}</Text>
         <TouchableOpacity onPress={() => navigation.goBack()} style={{ marginTop: 12 }}>
           <Text style={{ color: GREEN, fontWeight: '700' }}>Go Back</Text>
         </TouchableOpacity>
@@ -173,8 +190,8 @@ export default function BlogPostScreen({ navigation, route }: Props) {
       >
         {/* Hero */}
         <View style={[s.hero, { backgroundColor: color + '15' }]}>
-          {post.coverImage && (
-            <Image source={post.coverImage} style={s.coverImage} resizeMode="cover" />
+          {post.cover_image_url && (
+            <Image source={{ uri: post.cover_image_url }} style={s.coverImage} resizeMode="cover" />
           )}
           <View style={s.heroText}>
             <View style={[s.catBadge, { backgroundColor: color + '20' }]}>
@@ -186,7 +203,7 @@ export default function BlogPostScreen({ navigation, route }: Props) {
               <Text style={s.metaText}>{post.author}</Text>
               <Text style={s.metaDot}>·</Text>
               <Ionicons name="time-outline" size={13} color="#667085" />
-              <Text style={s.metaText}>{post.readTime}</Text>
+              <Text style={s.metaText}>{post.read_time}</Text>
               <Text style={s.metaDot}>·</Text>
               <Text style={s.metaText}>{formatDate(post.date)}</Text>
             </View>

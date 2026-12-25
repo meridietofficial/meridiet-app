@@ -137,7 +137,7 @@ export default function AppointmentScreen({ navigation }: Props) {
         <FlatList
           data={appointments}
           keyExtractor={a => String(a.id)}
-          contentContainerStyle={[s.list, { paddingBottom: insets.bottom + 100 }]}
+          contentContainerStyle={[s.list, { paddingBottom: insets.bottom + 140 }]}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
             <View style={s.center}>

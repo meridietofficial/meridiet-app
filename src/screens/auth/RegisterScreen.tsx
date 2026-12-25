@@ -136,7 +136,7 @@ export default function RegisterScreen({ navigation, route }: Props) {
       {/* ── KAV occupies full screen ── */}
       <KeyboardAvoidingView
         style={s.kav}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         {/* Spacer reserves the hero area; sheet (flex:1) fills only the remaining space below */}
         <View style={{ height: 220 }} />

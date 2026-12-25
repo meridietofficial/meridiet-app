@@ -18,6 +18,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
+import type { RouteProp } from '@react-navigation/native'
 import type { UserStackParamList } from '../../navigation/types'
 import dietFormApi from '../../api/dietFormApi'
 import apiClient from '../../api/client'
@@ -36,6 +37,7 @@ const SCREEN_H = Dimensions.get('window').height
 // ─── Types ────────────────────────────────────────────────────────────────────
 type Props = {
   navigation: NativeStackNavigationProp<UserStackParamList, 'DietForm'>
+  route: RouteProp<UserStackParamList, 'DietForm'>
 }
 
 interface FormData {
@@ -279,19 +281,27 @@ const UnitToggle: React.FC<{ options: string[]; value: string; onChange: (v: str
 )
 
 // ─── Main Component ───────────────────────────────────────────────────────────
-export default function DietFormScreen({ navigation }: Props) {
+export default function DietFormScreen({ navigation, route }: Props) {
   const insets    = useSafeAreaInsets()
   const scrollRef = useRef<ScrollView>(null)
   const { user }  = useAuth()
 
-  const [step, setStep]       = useState(1)
+  const resume = route.params
+
+  // Derive stateCode from state name when resuming
+  const resumeStateName = resume?.resumeData?.state ?? ''
+  const resumeStateCode = resumeStateName
+    ? (IN_STATES.find(s => s.name === resumeStateName)?.isoCode ?? '')
+    : ''
+
+  const [step, setStep]       = useState(resume?.resumeStep ?? 1)
   const [loading, setLoading] = useState(false)
-  const [formId, setFormId]   = useState<number | null>(null)
+  const [formId, setFormId]   = useState<number | null>(resume?.resumeFormId ?? null)
   const [errors, setErrors]   = useState<ValidationErrors>({})
 
   const [form, setForm] = useState<FormData>({
     // Pre-fill from logged-in user where available
-    fullName:     user?.full_name    ?? '',
+    fullName:     resume?.resumeData?.fullName ?? user?.full_name    ?? '',
     mobileNumber: user?.phone_number ?? '',
     email:        user?.email        ?? '',
     dob: '',
@@ -303,12 +313,17 @@ export default function DietFormScreen({ navigation }: Props) {
     foodsDislike: '', favoriteFoods: '', wheyProtein: '',
     medicalConditions: [], otherCondition: '', onMedication: '', medications: '',
     digestiveHealth: '', smokeAlcohol: '', healthNotes: '',
-    planType: '2', couponCode: '',
-    // Step 5 contact also pre-filled
-    contactName:    user?.full_name    ?? '',
+    planType: resume?.resumeData?.planType ? String(resume.resumeData.planType) : '2',
+    couponCode: '',
+    // Step 5 contact pre-filled from user auth
+    contactName:    resume?.resumeData?.fullName ?? user?.full_name    ?? '',
     whatsapp:       user?.phone_number ?? '',
     contactEmail:   user?.email        ?? '',
-    deliveryMethod: [], state: '', stateCode: '', city: '', finalNotes: '',
+    deliveryMethod: [],
+    state:     resumeStateName,
+    stateCode: resumeStateCode,
+    city:      resume?.resumeData?.city ?? '',
+    finalNotes: '',
   })
 
   // DOB picker state
@@ -341,6 +356,7 @@ export default function DietFormScreen({ navigation }: Props) {
   const [orderData,       setOrderData]          = useState<OrderData | null>(null)
   const [paymentVerifying, setPaymentVerifying]  = useState(false)
   const [showSuccess,     setShowSuccess]        = useState(false)
+  const [walletPaying,    setWalletPaying]       = useState(false)
 
   // ── Field updater ──────────────────────────────────────────────────────────
   const set = <K extends keyof FormData>(key: K, value: FormData[K]) => {
@@ -593,6 +609,29 @@ export default function DietFormScreen({ navigation }: Props) {
     }
   }
 
+  async function handleWalletPay() {
+    if (!formId) return
+    setWalletPaying(true)
+    try {
+      // Save step 5 fields first
+      await dietFormApi.update(formId, {
+        plan_type:       parseInt(form.planType, 10),
+        contact_name:    form.contactName,
+        delivery_method: form.deliveryMethod,
+        city:            form.city,
+        state:           form.state,
+        state_code:      form.stateCode,
+        final_notes:     form.finalNotes,
+      })
+      await paymentApi.purchaseWithWallet(form.planType, formId, couponData?.code)
+      setShowSuccess(true)
+    } catch (e: any) {
+      Alert.alert('Payment Failed', e.message ?? 'Could not complete wallet payment. Please try again.')
+    } finally {
+      setWalletPaying(false)
+    }
+  }
+
   const handleBack = () => {
     scrollRef.current?.scrollTo({ y: 0, animated: false })
     setStep(s => s - 1)
@@ -653,12 +692,33 @@ export default function DietFormScreen({ navigation }: Props) {
           style={[styles.nextBtn, step > 1 && styles.nextBtnWithBack]}
           onPress={handleNext}
           activeOpacity={0.85}
-          disabled={loading}
+          disabled={loading || walletPaying}
         >
           {loading
             ? <ActivityIndicator color="#fff" size="small" />
-            : <Text style={styles.nextBtnText}>{step === 5 ? 'Submit & Pay' : 'Next →'}</Text>}
+            : <Text style={styles.nextBtnText}>{step === 5 ? 'Pay via Razorpay →' : 'Next →'}</Text>}
         </TouchableOpacity>
+
+        {/* Wallet payment option — only shown on last step */}
+        {step === 5 && (
+          <View style={styles.walletPayWrap}>
+            {user?.wallet_balance != null && (
+              <Text style={styles.walletPayHint}>
+                💰 Wallet balance: ₹{Number(user.wallet_balance).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+              </Text>
+            )}
+            <TouchableOpacity
+              style={[styles.walletPayBtn, (walletPaying || loading) && styles.walletPayBtnDisabled]}
+              onPress={handleWalletPay}
+              activeOpacity={0.85}
+              disabled={walletPaying || loading}
+            >
+              {walletPaying
+                ? <ActivityIndicator color={GREEN} size="small" />
+                : <Text style={styles.walletPayBtnText}>Pay with Wallet</Text>}
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
     </View>
   )
@@ -1965,6 +2025,16 @@ const styles = StyleSheet.create({
   },
   nextBtnWithBack: { flex: 1 },
   nextBtnText: { fontSize: 16, fontWeight: '700', color: '#fff' },
+
+  walletPayWrap:        { marginTop: 10, gap: 6 },
+  walletPayHint:        { fontSize: 12, color: '#667085', textAlign: 'center' },
+  walletPayBtn: {
+    borderWidth: 1.5, borderColor: GREEN,
+    backgroundColor: '#EAF7ED',
+    borderRadius: 14, paddingVertical: 13, alignItems: 'center',
+  },
+  walletPayBtnDisabled: { opacity: 0.4 },
+  walletPayBtnText:     { fontSize: 15, fontWeight: '700', color: GREEN },
 
   // Modals
   modalOverlay: {

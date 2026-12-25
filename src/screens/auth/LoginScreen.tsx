@@ -7,6 +7,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import * as Google from 'expo-auth-session/providers/google'
+import * as AuthSession from 'expo-auth-session'
 import * as WebBrowser from 'expo-web-browser'
 import { useAuth } from '../../context/AuthContext'
 import authApi from '../../api/auth'
@@ -44,9 +45,12 @@ export default function LoginScreen({ navigation, route }: Props) {
   const [loading,       setLoading]       = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
 
+  const redirectUri = 'https://auth.expo.io/@meridiet/meridiet-app'
+
   const [, googleResponse, promptGoogleAsync] = Google.useAuthRequest({
     webClientId:     GOOGLE_WEB_CLIENT_ID,
     androidClientId: GOOGLE_ANDROID_CLIENT_ID,
+    redirectUri,
   })
 
   useEffect(() => {
@@ -112,7 +116,7 @@ export default function LoginScreen({ navigation, route }: Props) {
       {/* ── KAV occupies full screen ── */}
       <KeyboardAvoidingView
         style={s.kav}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         {/* Spacer reserves the hero area; sheet (flex:1) fills only the remaining space below */}
         <View style={{ height: heroHeight + 60 }} />
@@ -213,13 +217,15 @@ export default function LoginScreen({ navigation, route }: Props) {
           style={s.logo}
           resizeMode="contain"
         />
-        <TouchableOpacity
-          style={[s.backBtn, { top: Math.max(insets.top + 12, 48) }]}
-          onPress={() => navigation.goBack()}
-          activeOpacity={0.7}
-        >
-          <Ionicons name="chevron-back" size={22} color={GREEN} />
-        </TouchableOpacity>
+        {navigation.canGoBack() && (
+          <TouchableOpacity
+            style={[s.backBtn, { top: Math.max(insets.top + 12, 48) }]}
+            onPress={() => navigation.goBack()}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="chevron-back" size={22} color={GREEN} />
+          </TouchableOpacity>
+        )}
       </View>
     </View>
   )

@@ -49,6 +49,7 @@ function openWebRazorpay(
   script.onerror = () => Alert.alert('Error', 'Failed to load payment gateway. Check your internet.')
   document.head.appendChild(script)
 }
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { UserStackParamList } from '../../navigation/types'
 import dietitianApi, { type DietitianProfile } from '../../api/dietitian'
 import appointmentApi from '../../api/appointment'
@@ -164,17 +165,19 @@ function getRazorpayHtml(keyId: string, orderId: string, amountInr: number, curr
 export default function DietitianProfileScreen({ route, navigation }: Props) {
   const { id } = route.params
   const { user } = useAuth()
+  const insets = useSafeAreaInsets()
 
   const [profile, setProfile]           = useState<DietitianProfile | null>(null)
   const [loading, setLoading]           = useState(true)
   const [error, setError]               = useState('')
 
-  const [showBooking, setShowBooking]   = useState(false)
-  const [selectedDate, setSelectedDate] = useState('')
-  const [selectedSlot, setSelectedSlot] = useState('')
+  const [showBooking, setShowBooking]       = useState(false)
+  const [selectedDate, setSelectedDate]     = useState('')
+  const [selectedSlot, setSelectedSlot]     = useState('')
 
-  const [paymentHtml, setPaymentHtml]   = useState<string | null>(null)
-  const [booking, setBooking]           = useState(false)
+  const [paymentHtml, setPaymentHtml]       = useState<string | null>(null)
+  const [booking, setBooking]               = useState(false)
+  const [walletBooking, setWalletBooking]   = useState(false)
   const [reviews, setReviews]           = useState<Review[]>([])
 
   const load = useCallback(async () => {
@@ -229,7 +232,7 @@ export default function DietitianProfileScreen({ route, navigation }: Props) {
     }
     setBooking(true)
     try {
-      const res = await appointmentApi.testCreateOrder({
+      const res = await appointmentApi.createOrder({
         dietitian_id: id,
         appointment_date: selectedDate,
         slot: selectedSlot,
@@ -243,7 +246,7 @@ export default function DietitianProfileScreen({ route, navigation }: Props) {
           key_id, order_id, amount, currency, profile?.full_name ?? '',
           async (response) => {
             try {
-              await appointmentApi.testVerifyPayment({
+              await appointmentApi.verifyPayment({
                 razorpay_order_id:   response.razorpay_order_id,
                 razorpay_payment_id: response.razorpay_payment_id,
                 razorpay_signature:  response.razorpay_signature,
@@ -260,7 +263,7 @@ export default function DietitianProfileScreen({ route, navigation }: Props) {
             }
           },
           async (orderId) => {
-            await appointmentApi.testFailedPayment(orderId).catch(() => {})
+            await appointmentApi.failedPayment(orderId).catch(() => {})
             setTimeout(() => Alert.alert('Payment Failed', 'Your payment could not be processed. Please try again.'), 400)
           },
           () => {},
@@ -275,13 +278,42 @@ export default function DietitianProfileScreen({ route, navigation }: Props) {
     }
   }
 
+  async function handleBookWithWallet() {
+    if (!selectedDate || !selectedSlot) {
+      Alert.alert('Select slot', 'Please select a date and time slot.')
+      return
+    }
+    setWalletBooking(true)
+    try {
+      await appointmentApi.bookWithWallet({
+        dietitian_id:     id,
+        appointment_date: selectedDate,
+        slot:             selectedSlot,
+        name:             user?.full_name ?? 'User',
+        email:            user?.email,
+        phone:            user?.phone_number,
+      })
+      markSlotBooked(selectedDate, selectedSlot)
+      setShowBooking(false)
+      setTimeout(() => {
+        Alert.alert('Booking Confirmed!', 'Your appointment has been booked and payment deducted from your wallet.', [
+          { text: 'OK', onPress: () => navigation.goBack() },
+        ])
+      }, 300)
+    } catch (e: any) {
+      Alert.alert('Error', e.message ?? 'Could not complete wallet booking.')
+    } finally {
+      setWalletBooking(false)
+    }
+  }
+
   async function handlePaymentMessage(event: { nativeEvent: { data: string } }) {
     let msg: { type: string; razorpay_payment_id?: string; razorpay_order_id?: string; razorpay_signature?: string; order_id?: string }
     try { msg = JSON.parse(event.nativeEvent.data) } catch { return }
 
     if (msg.type === 'success') {
       try {
-        await appointmentApi.testVerifyPayment({
+        await appointmentApi.verifyPayment({
           razorpay_order_id:   msg.razorpay_order_id!,
           razorpay_payment_id: msg.razorpay_payment_id!,
           razorpay_signature:  msg.razorpay_signature!,
@@ -299,7 +331,7 @@ export default function DietitianProfileScreen({ route, navigation }: Props) {
         setTimeout(() => Alert.alert('Error', err.message ?? 'Payment verification failed. Please contact support.'), 400)
       }
     } else if (msg.type === 'failed') {
-      await appointmentApi.testFailedPayment(msg.order_id!).catch(() => {})
+      await appointmentApi.failedPayment(msg.order_id!).catch(() => {})
       setPaymentHtml(null)
       setTimeout(() => Alert.alert('Payment Failed', 'Your payment could not be processed. Please try again.'), 400)
     } else if (msg.type === 'dismissed') {
@@ -540,7 +572,7 @@ export default function DietitianProfileScreen({ route, navigation }: Props) {
       </ScrollView>
 
       {/* ── Book Now sticky button ── */}
-      <View style={s.footer}>
+      <View style={[s.footer, { paddingBottom: insets.bottom + 12 }]}>
         <View style={s.footerFee}>
           <Text style={s.footerFeeLabel}>Consultation Fee</Text>
           <Text style={s.footerFeeVal}>{profile.appointment_fee != null ? `₹${profile.appointment_fee}` : '—'}</Text>
@@ -557,7 +589,7 @@ export default function DietitianProfileScreen({ route, navigation }: Props) {
       {/* ── Booking bottom sheet ── */}
       <Modal visible={showBooking} animationType="slide" transparent onRequestClose={() => setShowBooking(false)}>
         <Pressable style={s.sheetOverlay} onPress={() => setShowBooking(false)}>
-          <Pressable style={s.sheet}>
+          <Pressable style={[s.sheet, { paddingBottom: insets.bottom + 24 }]}>
             <View style={s.sheetHandle} />
             <Text style={s.sheetTitle}>Select Date & Slot</Text>
 
@@ -641,16 +673,47 @@ export default function DietitianProfileScreen({ route, navigation }: Props) {
             />
             </View>
 
-            {/* Confirm button — always pinned at bottom */}
+            {/* Wallet balance hint */}
+            {user?.wallet_balance != null && (
+              <Text style={s.walletHint}>
+                💰 Wallet balance: ₹{Number(user.wallet_balance).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+              </Text>
+            )}
+
+            {/* Pay with Wallet */}
             <TouchableOpacity
-              style={[s.confirmBtn, (!selectedDate || !selectedSlot || booking) && s.bookBtnDisabled]}
+              style={[s.walletBtn,
+                (!selectedDate || !selectedSlot || walletBooking || booking ||
+                  (user?.wallet_balance != null && profile?.appointment_fee != null &&
+                   Number(user.wallet_balance) < Number(profile.appointment_fee))
+                ) && s.bookBtnDisabled]}
+              onPress={handleBookWithWallet}
+              activeOpacity={0.85}
+              disabled={!selectedDate || !selectedSlot || walletBooking || booking ||
+                (user?.wallet_balance != null && profile?.appointment_fee != null &&
+                 Number(user.wallet_balance) < Number(profile.appointment_fee))}
+            >
+              {walletBooking
+                ? <ActivityIndicator color="#006E1B" />
+                : <Text style={s.walletBtnText}>
+                    {user?.wallet_balance != null && profile?.appointment_fee != null &&
+                     Number(user.wallet_balance) < Number(profile.appointment_fee)
+                      ? 'Insufficient Wallet Balance'
+                      : `Pay with Wallet  ₹${profile.appointment_fee ?? ''}`}
+                  </Text>
+              }
+            </TouchableOpacity>
+
+            {/* Confirm & Pay via Razorpay */}
+            <TouchableOpacity
+              style={[s.confirmBtn, (!selectedDate || !selectedSlot || booking || walletBooking) && s.bookBtnDisabled]}
               onPress={handleBook}
               activeOpacity={0.85}
-              disabled={!selectedDate || !selectedSlot || booking}
+              disabled={!selectedDate || !selectedSlot || booking || walletBooking}
             >
               {booking
                 ? <ActivityIndicator color="#fff" />
-                : <Text style={s.confirmBtnText}>Confirm & Pay {profile.appointment_fee != null ? `₹${profile.appointment_fee}` : ''}</Text>
+                : <Text style={s.confirmBtnText}>Pay via Razorpay  {profile.appointment_fee != null ? `₹${profile.appointment_fee}` : ''}</Text>
               }
             </TouchableOpacity>
           </Pressable>
@@ -785,7 +848,7 @@ const s = StyleSheet.create({
   /* Footer */
   footer: {
     flexDirection: 'row', alignItems: 'center',
-    paddingHorizontal: Spacing.md, paddingVertical: 12,
+    paddingHorizontal: Spacing.md, paddingTop: 12,
     backgroundColor: Colors.surface, gap: 12,
     borderTopWidth: 1, borderTopColor: Colors.border,
     ...(Platform.OS !== 'web' ? {
@@ -811,7 +874,7 @@ const s = StyleSheet.create({
     backgroundColor: Colors.surface,
     borderTopLeftRadius: 24, borderTopRightRadius: 24,
     paddingHorizontal: Spacing.md,
-    paddingTop: 12, paddingBottom: 24,
+    paddingTop: 12,
     height: '75%',
   },
   sheetHandle:  { width: 40, height: 4, borderRadius: 2, backgroundColor: Colors.border, alignSelf: 'center', marginBottom: 12 },
@@ -859,7 +922,17 @@ const s = StyleSheet.create({
 
   confirmBtn: {
     backgroundColor: Colors.primaryDark,
-    paddingVertical: 14, borderRadius: Radius.md, alignItems: 'center', marginTop: 16,
+    paddingVertical: 14, borderRadius: Radius.md, alignItems: 'center', marginTop: 8,
   },
   confirmBtnText: { fontSize: FontSize.body, fontWeight: FontWeight.bold, color: Colors.textInverse },
+
+  walletHint: {
+    fontSize: FontSize.caption, color: Colors.textMuted, textAlign: 'center', marginTop: 12,
+  },
+  walletBtn: {
+    backgroundColor: Colors.primaryLight,
+    borderWidth: 1.5, borderColor: Colors.primary,
+    paddingVertical: 14, borderRadius: Radius.md, alignItems: 'center', marginTop: 8,
+  },
+  walletBtnText: { fontSize: FontSize.body, fontWeight: FontWeight.bold, color: Colors.primary },
 })

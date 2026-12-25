@@ -24,13 +24,19 @@ export type UserStackParamList = {
   DietitianProfile: { id: number }
   AppointmentDetail: { appointment: Appointment }
   VideoCall: { appId: string; channel: string; token: string; uid: number; appointmentId: number }
-  MyAppointments: undefined
   ChangePassword: undefined
+  DeleteAccount: undefined
+  Wallet: undefined
   BMICalculator: undefined
   CalorieCalculator: undefined
   BlogList: undefined
   BlogPost: { slug: string }
-  DietForm: undefined
+  Notifications: undefined
+  DietForm: {
+    resumeFormId?: number
+    resumeStep?: number
+    resumeData?: { planType?: number | null; fullName?: string | null; city?: string | null; state?: string | null }
+  } | undefined
 }
 
 export type DietitianTabParamList = {

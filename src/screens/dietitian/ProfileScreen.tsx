@@ -13,9 +13,11 @@ import {
 import { useAuth } from '../../context/AuthContext'
 import dietitianApi, { type DietitianProfile } from '../../api/dietitian'
 import AppHeader from '../../components/AppHeader'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Colors, FontSize, LineHeight, FontWeight, Radius, Spacing } from '../../theme/colors'
 
 export default function DietitianProfileScreen({ navigation }: any) {
+  const insets = useSafeAreaInsets()
   const { clearAuth } = useAuth()
   const [profile, setProfile] = useState<DietitianProfile | null>(null)
   const [loading, setLoading] = useState(true)
@@ -54,7 +56,7 @@ export default function DietitianProfileScreen({ navigation }: any) {
         onRightPress={() => navigation.navigate('EditProfile')}
       />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 100 }]} showsVerticalScrollIndicator={false}>
         {/* Profile Header */}
         <View style={styles.profileCard}>
           {profile?.avatar_url ? (
@@ -168,7 +170,7 @@ const styles = StyleSheet.create({
   },
   screenTitle: { fontSize: FontSize.pageTitle, lineHeight: LineHeight.pageTitle, fontWeight: FontWeight.bold, color: Colors.text },
   editBtn:     { fontSize: FontSize.body, lineHeight: LineHeight.body, fontWeight: FontWeight.bold, color: Colors.primary },
-  content:     { padding: Spacing.lg, gap: 16, paddingBottom: 40 },
+  content:     { padding: Spacing.lg, gap: 16 },
   profileCard: {
     backgroundColor: Colors.surface,
     borderRadius: Radius.xl,

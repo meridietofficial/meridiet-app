@@ -40,6 +40,15 @@ const paymentApi = {
     apiClient.apiPost<FailedResponse>(ENDPOINTS.payment.failed, {
       razorpay_order_id: orderId,
     }),
+
+  purchaseWithWallet: (planType: string, formId: number, couponCode?: string) =>
+    apiClient.apiPost<{ success: true; data: { payment_id: number; plan: string; amount: number; final_amount: number } }>(
+      ENDPOINTS.payment.purchaseWithWallet, {
+        plan:         PLAN_SLUG[planType] ?? '1_month',
+        diet_form_id: formId,
+        ...(couponCode ? { coupon_code: couponCode } : {}),
+      }
+    ),
 }
 
 export default paymentApi

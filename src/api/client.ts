@@ -95,9 +95,13 @@ const apiClient = {
     })
   },
 
-  async apiDelete<T>(endpoint: string) {
+  async apiDelete<T>(endpoint: string, body?: unknown) {
     const headers = await getHeaders()
-    return request<T>(endpoint, { method: 'DELETE', headers })
+    return request<T>(endpoint, {
+      method: 'DELETE',
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    })
   },
 
   async apiPostForm<T>(endpoint: string, formData: FormData) {

@@ -21,6 +21,7 @@ import dietitianApi, {
   type Specialization,
   type DietitianListParams,
 } from '../../api/dietitian'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Colors, FontSize, LineHeight, FontWeight, Radius, Spacing } from '../../theme/colors'
 
 
@@ -55,6 +56,7 @@ function experienceRange(buckets: string[]) {
 type Props = { navigation: any }
 
 export default function ConsultDietitianScreen({ navigation }: Props) {
+  const insets = useSafeAreaInsets()
   const [dietitians, setDietitians]           = useState<DietitianCard[]>([])
   const [page, setPage]                       = useState(1)
   const [meta, setMeta]                       = useState<PaginationMeta | null>(null)
@@ -484,7 +486,7 @@ export default function ConsultDietitianScreen({ navigation }: Props) {
           data={dietitians}
           keyExtractor={d => String(d.id)}
           renderItem={renderCard}
-          contentContainerStyle={styles.list}
+          contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 140 }]}
           showsVerticalScrollIndicator={false}
           onEndReached={handleEndReached}
           onEndReachedThreshold={0.3}

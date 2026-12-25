@@ -1,15 +1,18 @@
-import React from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
   Image, Platform, StatusBar, useWindowDimensions,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useFocusEffect } from '@react-navigation/native'
 import { Ionicons } from '@expo/vector-icons'
 import { useAuth } from '../../context/AuthContext'
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import type { UserTabParamList, UserStackParamList } from '../../navigation/types'
-import BLOGS_DATA from '../../data/blogs'
+import blogApi, { type BlogSummary } from '../../api/blogApi'
+import apiClient from '../../api/client'
+import ENDPOINTS from '../../api/endpoints'
 
 type Props = {
   navigation: BottomTabNavigationProp<UserTabParamList, 'Home'>
@@ -36,14 +39,24 @@ const BLOG_CARD_BG = [
   '#C8E6C9', '#B3D9FF', '#FFE0B2', '#F8BBD0', '#D1C4E9',
   '#B2EBF2', '#DCEDC8', '#FFE0B2', '#F0F4C3', '#FFCCBC',
 ]
-const HOME_BLOGS = BLOGS_DATA.slice(0, 10)
-
 export default function HomeScreen({ navigation }: Props) {
   const { user }   = useAuth()
   const insets     = useSafeAreaInsets()
   const { width }  = useWindowDimensions()
   const firstName  = user?.full_name?.split(' ')[0] ?? 'there'
   const stackNav   = navigation.getParent<NativeStackNavigationProp<UserStackParamList>>()
+  const [homeBlogs, setHomeBlogs]     = useState<BlogSummary[]>([])
+  const [unreadCount, setUnreadCount] = useState(0)
+
+  useEffect(() => {
+    blogApi.list().then(res => setHomeBlogs((res.data ?? []).slice(0, 10))).catch(() => {})
+  }, [])
+
+  useFocusEffect(useCallback(() => {
+    apiClient.apiGet<{ success: true; data: { count: number } }>(ENDPOINTS.user.notificationsUnread)
+      .then(res => setUnreadCount(res.data?.count ?? 0))
+      .catch(() => {})
+  }, []))
 
   const heroImgW  = width * 0.52
   const heroImgH  = heroImgW * (150.32 / 216.49)
@@ -62,20 +75,24 @@ export default function HomeScreen({ navigation }: Props) {
           resizeMode="contain"
         />
         <View style={s.headerRight}>
-          <TouchableOpacity style={s.headerBtn} activeOpacity={0.7}>
+          <TouchableOpacity
+            style={s.headerBtn}
+            activeOpacity={0.7}
+            onPress={() => stackNav?.navigate('Notifications')}
+          >
             <Ionicons name="notifications-outline" size={22} color="#202020" />
-            <View style={s.notifBadge} />
+            {unreadCount > 0 && <View style={s.notifBadge} />}
           </TouchableOpacity>
-          <TouchableOpacity style={s.headerBtn} activeOpacity={0.7}>
+          {/* <TouchableOpacity style={s.headerBtn} activeOpacity={0.7}>
             <Ionicons name="menu-outline" size={24} color="#202020" />
-          </TouchableOpacity>
+          </TouchableOpacity> */}
         </View>
       </View>
 
       {/* ── Main scroll ── */}
       <ScrollView
         style={s.scrollView}
-        contentContainerStyle={s.scrollContent}
+        contentContainerStyle={[s.scrollContent, { paddingBottom: insets.bottom + 140 }]}
         showsVerticalScrollIndicator={false}
         showsHorizontalScrollIndicator={false}
         bounces={false}
@@ -188,22 +205,21 @@ export default function HomeScreen({ navigation }: Props) {
             nestedScrollEnabled
             contentContainerStyle={{ paddingBottom: 6 }}
           >
-            {HOME_BLOGS.map((post, i) => (
+            {homeBlogs.map((post, i) => (
               <TouchableOpacity
                 key={post.slug}
                 style={[s.blogCard, { marginRight: 12 }]}
                 onPress={() => stackNav?.navigate('BlogPost', { slug: post.slug })}
                 activeOpacity={0.85}
               >
-                {/* Inner clip layer keeps image within rounded corners without killing shadow */}
                 <View style={s.blogCardInner}>
-                  {post.coverImage ? (
-                    <Image source={post.coverImage} style={s.blogImg} resizeMode="cover" />
+                  {post.cover_image_url ? (
+                    <Image source={{ uri: post.cover_image_url }} style={s.blogImg} resizeMode="cover" />
                   ) : (
                     <View style={[s.blogImg, { backgroundColor: BLOG_CARD_BG[i % BLOG_CARD_BG.length] }]} />
                   )}
                   <Text style={s.blogTitle} numberOfLines={2}>{post.title}</Text>
-                  <Text style={s.blogMeta}>{post.readTime}</Text>
+                  <Text style={s.blogMeta}>{post.read_time}</Text>
                 </View>
               </TouchableOpacity>
             ))}
@@ -218,9 +234,7 @@ export default function HomeScreen({ navigation }: Props) {
 const s = StyleSheet.create({
   root:       { flex: 1, backgroundColor: '#F7FAF7', overflow: 'hidden' },
   scrollView: { flex: 1 },
-  scrollContent: {
-    paddingBottom: 140,
-  },
+  scrollContent: {},
 
   /* Header */
   header: {

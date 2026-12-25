@@ -173,6 +173,12 @@ const appointmentApi = {
       `${ENDPOINTS.appointment.leaveCall}/${id}/leave-call`,
       {}
     ),
+
+  bookWithWallet: (body: { dietitian_id: number; appointment_date: string; slot: string; name: string; email?: string; phone?: string; session_type?: string; notes?: string; coupon_code?: string }) =>
+    apiClient.apiPost<{ success: true; data: { appointment_id: number; status: string; payment_status: string; appointment_date: string; slot: string; amount_charged: number } }>(
+      ENDPOINTS.appointment.bookWithWallet,
+      body
+    ),
 }
 
 export default appointmentApi

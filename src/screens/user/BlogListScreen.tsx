@@ -1,13 +1,13 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useEffect } from 'react'
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity,
-  TextInput, Platform, StatusBar, ScrollView, Image,
+  TextInput, Platform, StatusBar, ScrollView, Image, ActivityIndicator,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import type { UserStackParamList } from '../../navigation/types'
-import BLOGS from '../../data/blogs'
+import blogApi, { type BlogSummary } from '../../api/blogApi'
 
 type Props = {
   navigation: NativeStackNavigationProp<UserStackParamList, 'BlogList'>
@@ -36,27 +36,34 @@ const CARD_BG = ['#E8F5E9', '#E3F2FD', '#FFF3E0', '#FCE4EC', '#F3E5F5', '#E0F7FA
 
 export default function BlogListScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets()
-  const [query, setQuery]               = useState('')
+  const [blogs,          setBlogs]          = useState<BlogSummary[]>([])
+  const [loading,        setLoading]        = useState(true)
+  const [error,          setError]          = useState('')
+  const [query,          setQuery]          = useState('')
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
 
-  const categories = useMemo(() => {
-    const cats = new Set(BLOGS.map(b => b.category))
-    return ['All', ...Array.from(cats)]
+  useEffect(() => {
+    blogApi.list()
+      .then(res => setBlogs(res.data ?? []))
+      .catch(() => setError('Failed to load articles. Please try again.'))
+      .finally(() => setLoading(false))
   }, [])
 
+  const categories = useMemo(() => {
+    const cats = new Set(blogs.map(b => b.category))
+    return ['All', ...Array.from(cats)]
+  }, [blogs])
+
   const filtered = useMemo(() => {
-    return BLOGS.filter(b => {
+    return blogs.filter(b => {
       const matchCat = !activeCategory || b.category === activeCategory
       const matchQ   = !query || b.title.toLowerCase().includes(query.toLowerCase())
       return matchCat && matchQ
     })
-  }, [query, activeCategory])
+  }, [blogs, query, activeCategory])
 
-  /* The header + search + pills are rendered as ListHeaderComponent so they
-     scroll together with the cards and the entire screen is one FlatList. */
   const ListHeader = (
     <View>
-      {/* Search */}
       <View style={s.searchWrap}>
         <Ionicons name="search-outline" size={18} color="#98A2B3" style={{ marginRight: 8 }} />
         <TextInput
@@ -75,7 +82,6 @@ export default function BlogListScreen({ navigation }: Props) {
         )}
       </View>
 
-      {/* Category pills — horizontal ScrollView, not a nested FlatList */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -88,12 +94,7 @@ export default function BlogListScreen({ navigation }: Props) {
           return (
             <TouchableOpacity
               key={cat}
-              style={[
-                s.pill,
-                active
-                  ? { backgroundColor: color, borderColor: color }
-                  : { backgroundColor: '#fff', borderColor: '#E4E7EC' },
-              ]}
+              style={[s.pill, active ? { backgroundColor: color, borderColor: color } : { backgroundColor: '#fff', borderColor: '#E4E7EC' }]}
               onPress={() => setActiveCategory(cat === 'All' ? null : cat)}
               activeOpacity={0.8}
             >
@@ -103,7 +104,6 @@ export default function BlogListScreen({ navigation }: Props) {
         })}
       </ScrollView>
 
-      {/* Result count */}
       <Text style={s.resultCount}>
         {filtered.length} {filtered.length === 1 ? 'article' : 'articles'}
       </Text>
@@ -114,7 +114,6 @@ export default function BlogListScreen({ navigation }: Props) {
     <View style={[s.root, { paddingTop: insets.top }]}>
       <StatusBar barStyle="dark-content" backgroundColor="#fff" />
 
-      {/* Fixed header */}
       <View style={s.header}>
         <TouchableOpacity style={s.backBtn} onPress={() => navigation.goBack()} activeOpacity={0.7}>
           <Ionicons name="arrow-back" size={22} color="#202020" />
@@ -123,59 +122,77 @@ export default function BlogListScreen({ navigation }: Props) {
         <View style={{ width: 40 }} />
       </View>
 
-      <FlatList
-        data={filtered}
-        keyExtractor={b => b.slug}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[s.listContent, { paddingBottom: insets.bottom + 24 }]}
-        ListHeaderComponent={ListHeader}
-        ListEmptyComponent={
-          <View style={s.empty}>
-            <Ionicons name="document-text-outline" size={48} color="#D0D5DD" />
-            <Text style={s.emptyText}>No articles found</Text>
-          </View>
-        }
-        renderItem={({ item: post, index }) => {
-          const color = categoryColor(post.category)
-          const bg    = CARD_BG[index % CARD_BG.length]
-          return (
-            <TouchableOpacity
-              style={s.card}
-              onPress={() => navigation.navigate('BlogPost', { slug: post.slug })}
-              activeOpacity={0.85}
-            >
-              {/* Cover image or coloured placeholder */}
-              {post.coverImage ? (
-                <Image source={post.coverImage} style={s.cardBanner} resizeMode="cover" />
-              ) : (
-                <View style={[s.cardBanner, { backgroundColor: bg }]}>
-                  <Ionicons name="newspaper-outline" size={28} color={color} style={{ opacity: 0.55 }} />
-                </View>
-              )}
-
-              <View style={s.cardBody}>
-                <View style={[s.catBadge, { backgroundColor: color + '18' }]}>
-                  <Text style={[s.catText, { color }]}>{post.category}</Text>
-                </View>
-                <Text style={s.cardTitle} numberOfLines={2}>{post.title}</Text>
-                <Text style={s.cardDesc}  numberOfLines={2}>{post.description}</Text>
-                <View style={s.cardMeta}>
-                  <Ionicons name="time-outline" size={13} color="#98A2B3" />
-                  <Text style={s.metaText}>{post.readTime}</Text>
-                  <Text style={s.metaDot}>·</Text>
-                  <Text style={s.metaText}>{formatDate(post.date)}</Text>
-                  <View style={{ flex: 1 }} />
-                  <View style={s.readBtn}>
-                    <Text style={s.readBtnText}>Read</Text>
-                    <Ionicons name="arrow-forward" size={12} color={GREEN} />
+      {loading ? (
+        <View style={s.centered}>
+          <ActivityIndicator size="large" color={GREEN} />
+        </View>
+      ) : error ? (
+        <View style={s.centered}>
+          <Ionicons name="cloud-offline-outline" size={48} color="#D0D5DD" />
+          <Text style={s.emptyText}>{error}</Text>
+          <TouchableOpacity
+            style={s.retryBtn}
+            onPress={() => {
+              setError(''); setLoading(true)
+              blogApi.list().then(res => setBlogs(res.data ?? [])).catch(() => setError('Failed to load articles.')).finally(() => setLoading(false))
+            }}
+          >
+            <Text style={s.retryText}>Retry</Text>
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <FlatList
+          data={filtered}
+          keyExtractor={b => b.slug}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={[s.listContent, { paddingBottom: insets.bottom + 24 }]}
+          ListHeaderComponent={ListHeader}
+          ListEmptyComponent={
+            <View style={s.empty}>
+              <Ionicons name="document-text-outline" size={48} color="#D0D5DD" />
+              <Text style={s.emptyText}>No articles found</Text>
+            </View>
+          }
+          renderItem={({ item: post, index }) => {
+            const color = categoryColor(post.category)
+            const bg    = CARD_BG[index % CARD_BG.length]
+            return (
+              <TouchableOpacity
+                style={s.card}
+                onPress={() => navigation.navigate('BlogPost', { slug: post.slug })}
+                activeOpacity={0.85}
+              >
+                {post.cover_image_url ? (
+                  <Image source={{ uri: post.cover_image_url }} style={s.cardBanner} resizeMode="cover" />
+                ) : (
+                  <View style={[s.cardBanner, { backgroundColor: bg }]}>
+                    <Ionicons name="newspaper-outline" size={28} color={color} style={{ opacity: 0.55 }} />
+                  </View>
+                )}
+                <View style={s.cardBody}>
+                  <View style={[s.catBadge, { backgroundColor: color + '18' }]}>
+                    <Text style={[s.catText, { color }]}>{post.category}</Text>
+                  </View>
+                  <Text style={s.cardTitle} numberOfLines={2}>{post.title}</Text>
+                  <Text style={s.cardDesc}  numberOfLines={2}>{post.description}</Text>
+                  <View style={s.cardMeta}>
+                    <Ionicons name="time-outline" size={13} color="#98A2B3" />
+                    <Text style={s.metaText}>{post.read_time}</Text>
+                    <Text style={s.metaDot}>·</Text>
+                    <Text style={s.metaText}>{formatDate(post.date)}</Text>
+                    <View style={{ flex: 1 }} />
+                    <View style={s.readBtn}>
+                      <Text style={s.readBtnText}>Read</Text>
+                      <Ionicons name="arrow-forward" size={12} color={GREEN} />
+                    </View>
                   </View>
                 </View>
-              </View>
-            </TouchableOpacity>
-          )
-        }}
-      />
+              </TouchableOpacity>
+            )
+          }}
+        />
+      )}
     </View>
   )
 }
@@ -183,7 +200,6 @@ export default function BlogListScreen({ navigation }: Props) {
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#F7FAF7' },
 
-  /* Fixed top header */
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     backgroundColor: '#fff', paddingHorizontal: 16, paddingVertical: 12,
@@ -198,7 +214,8 @@ const s = StyleSheet.create({
   },
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#202020' },
 
-  /* Search bar */
+  centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
+
   searchWrap: {
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: '#fff', marginHorizontal: 16, marginTop: 14,
@@ -207,23 +224,16 @@ const s = StyleSheet.create({
   },
   searchInput: { flex: 1, fontSize: 14, color: '#202020' },
 
-  /* Category pills */
   pillScroll:  { marginTop: 12 },
   pillContent: { paddingHorizontal: 16, paddingBottom: 4 },
   pill: {
     paddingHorizontal: 16, paddingVertical: 8,
-    borderRadius: 999, borderWidth: 1.5,
-    marginRight: 8,
+    borderRadius: 999, borderWidth: 1.5, marginRight: 8,
   },
   pillText:       { fontSize: 13, fontWeight: '500', color: '#667085' },
   pillTextActive: { color: '#fff', fontWeight: '700' },
 
-  resultCount: {
-    fontSize: 12, color: '#98A2B3',
-    marginHorizontal: 16, marginTop: 10, marginBottom: 4,
-  },
-
-  /* List */
+  resultCount: { fontSize: 12, color: '#98A2B3', marginHorizontal: 16, marginTop: 10, marginBottom: 4 },
   listContent: { paddingHorizontal: 16, paddingTop: 8 },
 
   card: {
@@ -236,10 +246,7 @@ const s = StyleSheet.create({
   cardBanner: { width: '100%', height: 180, alignItems: 'center', justifyContent: 'center' },
   cardBody:   { padding: 14 },
 
-  catBadge: {
-    alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4,
-    borderRadius: 999, marginBottom: 8,
-  },
+  catBadge: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, marginBottom: 8 },
   catText:   { fontSize: 11, fontWeight: '700', letterSpacing: 0.3 },
   cardTitle: { fontSize: 15, fontWeight: '700', color: '#202020', lineHeight: 21, marginBottom: 5 },
   cardDesc:  { fontSize: 13, color: '#667085', lineHeight: 18, marginBottom: 10 },
@@ -250,11 +257,12 @@ const s = StyleSheet.create({
   readBtn: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 10, paddingVertical: 5,
-    backgroundColor: '#EAF7ED', borderRadius: 999,
-    gap: 4,
+    backgroundColor: '#EAF7ED', borderRadius: 999, gap: 4,
   },
   readBtnText: { fontSize: 12, fontWeight: '700', color: GREEN },
 
-  empty: { alignItems: 'center', paddingTop: 60 },
-  emptyText: { fontSize: 15, color: '#98A2B3', marginTop: 12 },
+  empty:     { alignItems: 'center', paddingTop: 60 },
+  emptyText: { fontSize: 15, color: '#98A2B3', marginTop: 12, textAlign: 'center' },
+  retryBtn:  { marginTop: 8, paddingHorizontal: 24, paddingVertical: 10, backgroundColor: GREEN, borderRadius: 999 },
+  retryText: { color: '#fff', fontWeight: '700', fontSize: 14 },
 })

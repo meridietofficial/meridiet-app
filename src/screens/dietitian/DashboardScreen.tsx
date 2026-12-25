@@ -15,9 +15,11 @@ import { useAuth } from '../../context/AuthContext'
 import appointmentApi, { type DashboardStats, type Appointment } from '../../api/appointment'
 import dietitianApi from '../../api/dietitian'
 import AppHeader from '../../components/AppHeader'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Colors, FontSize, LineHeight, FontWeight, Radius, Spacing } from '../../theme/colors'
 
 export default function DashboardScreen({ navigation }: any) {
+  const insets = useSafeAreaInsets()
   const { user } = useAuth()
   const [stats, setStats]         = useState<DashboardStats | null>(null)
   const [loading, setLoading]     = useState(true)
@@ -89,7 +91,7 @@ export default function DashboardScreen({ navigation }: any) {
         </View>
       ) : (
         <ScrollView
-          contentContainerStyle={styles.content}
+          contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 100 }]}
           showsVerticalScrollIndicator={false}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={Colors.primary} />}
         >
@@ -196,7 +198,7 @@ const styles = StyleSheet.create({
   onlineRow:   { alignItems: 'center', gap: 4 },
   onlineLabel: { fontSize: FontSize.label, lineHeight: LineHeight.label, color: Colors.textInverse, fontWeight: FontWeight.semibold },
   center:      { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  content:     { padding: Spacing.lg, gap: 16, paddingBottom: 40 },
+  content:     { padding: Spacing.lg, gap: 16 },
   statsGrid:   { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   statCard: {
     width: '47%',
