@@ -10,6 +10,7 @@ import {
   createAgoraRtcEngine,
   IRtcEngine,
   RtcSurfaceView,
+  RtcTextureView,
   ChannelProfileType,
   ClientRoleType,
   RtcConnection,
@@ -31,12 +32,13 @@ export default function VideoCallScreen({ navigation, route }: Props) {
 
   const engine = useRef<IRtcEngine | null>(null)
 
-  const [joined,       setJoined]       = useState(false)
-  const [remoteUid,    setRemoteUid]    = useState<number | null>(null)
-  const [micMuted,     setMicMuted]     = useState(false)
-  const [cameraOff,    setCameraOff]    = useState(false)
-  const [speakerOn,    setSpeakerOn]    = useState(true)
-  const [callDuration, setCallDuration] = useState(0)
+  const [joined,         setJoined]         = useState(false)
+  const [remoteUid,      setRemoteUid]      = useState<number | null>(null)
+  const [micMuted,       setMicMuted]       = useState(false)
+  const [cameraOff,      setCameraOff]      = useState(false)
+  const [speakerOn,      setSpeakerOn]      = useState(true)
+  const [callDuration,   setCallDuration]   = useState(0)
+  const [previewStarted, setPreviewStarted] = useState(false)
 
   // Timer
   useEffect(() => {
@@ -79,6 +81,7 @@ export default function VideoCallScreen({ navigation, route }: Props) {
 
       engine.current.enableVideo()
       engine.current.startPreview()
+      setPreviewStarted(true)
       engine.current.enableAudio()
       engine.current.setEnableSpeakerphone(true)
 
@@ -177,11 +180,10 @@ export default function VideoCallScreen({ navigation, route }: Props) {
       </View>
 
       {/* Local video — PiP in top-right */}
-      {!cameraOff && (
+      {previewStarted && !cameraOff && (
         <View style={[styles.localContainer, { top: insets.top + 16 }]}>
-          <RtcSurfaceView
+          <RtcTextureView
             canvas={{ uid: 0 }}
-            zOrderMediaOverlay
             style={StyleSheet.absoluteFill}
           />
           <TouchableOpacity style={styles.flipBtn} onPress={switchCamera} activeOpacity={0.8}>
