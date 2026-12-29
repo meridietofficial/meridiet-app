@@ -53,6 +53,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { UserStackParamList } from '../../navigation/types'
 import dietitianApi, { type DietitianProfile } from '../../api/dietitian'
 import appointmentApi from '../../api/appointment'
+import userApi from '../../api/user'
 import { useAuth } from '../../context/AuthContext'
 import AppHeader from '../../components/AppHeader'
 import { Colors, FontSize, LineHeight, FontWeight, Radius, Spacing } from '../../theme/colors'
@@ -164,7 +165,7 @@ function getRazorpayHtml(keyId: string, orderId: string, amountInr: number, curr
 
 export default function DietitianProfileScreen({ route, navigation }: Props) {
   const { id } = route.params
-  const { user } = useAuth()
+  const { user, updateUser } = useAuth()
   const insets = useSafeAreaInsets()
 
   const [profile, setProfile]           = useState<DietitianProfile | null>(null)
@@ -293,6 +294,8 @@ export default function DietitianProfileScreen({ route, navigation }: Props) {
         email:            user?.email,
         phone:            user?.phone_number,
       })
+      // Refresh wallet balance in context so the UI reflects the deduction
+      userApi.profile().then(res => updateUser(res.data)).catch(() => {})
       markSlotBooked(selectedDate, selectedSlot)
       setShowBooking(false)
       setTimeout(() => {

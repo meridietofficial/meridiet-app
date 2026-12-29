@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
     } : { boxShadow: '0px 1px 6px rgba(0,0,0,0.08)' } as object),
   },
   sectionTitle: { fontSize: FontSize.body, lineHeight: LineHeight.body, fontWeight: FontWeight.bold, color: Colors.text },
-  bioText:      { fontSize: FontSize.body, lineHeight: LineHeight.body, color: Colors.textSecondary, lineHeight: 22 },
+  bioText:      { fontSize: FontSize.body, lineHeight: 22, color: Colors.textSecondary },
   tags:         { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tag: {
     backgroundColor: Colors.primaryLight,

@@ -33,8 +33,12 @@ export default function DashboardScreen({ navigation }: any) {
     if (isRefresh) setRefreshing(true)
     else setLoading(true)
     try {
-      const res = await appointmentApi.getDashboardStats()
-      setStats(res.data)
+      const [statsRes, profileRes] = await Promise.all([
+        appointmentApi.getDashboardStats(),
+        dietitianApi.myProfile(),
+      ])
+      setStats(statsRes.data)
+      setIsOnline(profileRes.data?.is_online ?? false)
     } catch {}
     finally {
       setLoading(false)
@@ -142,15 +146,17 @@ export default function DashboardScreen({ navigation }: any) {
                 >
                   <View style={styles.apptDateBadge}>
                     <Text style={styles.apptDateDay}>
-                      {new Date(appt.date).toLocaleDateString('en-IN', { day: 'numeric' })}
+                      {new Date(appt.appointment_date).toLocaleDateString('en-IN', { day: 'numeric' })}
                     </Text>
                     <Text style={styles.apptDateMon}>
-                      {new Date(appt.date).toLocaleDateString('en-IN', { month: 'short' })}
+                      {new Date(appt.appointment_date).toLocaleDateString('en-IN', { month: 'short' })}
                     </Text>
                   </View>
                   <View style={styles.apptInfo}>
-                    <Text style={styles.apptClient}>{appt.client_name ?? 'Client'}</Text>
-                    <Text style={styles.apptSlot}>{fmtSlot(appt.slot)} • {appt.type}</Text>
+                    <Text style={styles.apptClient}>{appt.name ?? 'Client'}</Text>
+                    <Text style={styles.apptSlot}>
+                      {fmtSlot(appt.slot)} • {appt.session_type === 'video_call' ? 'Video' : appt.session_type === 'in_person' ? 'In-Person' : 'Chat'}
+                    </Text>
                   </View>
                   <View style={[styles.apptStatus, { backgroundColor: statusColor(appt.status) + '22' }]}>
                     <Text style={[styles.apptStatusText, { color: statusColor(appt.status) }]}>

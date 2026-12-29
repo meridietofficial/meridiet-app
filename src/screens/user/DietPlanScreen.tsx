@@ -8,6 +8,7 @@ import { Ionicons } from '@expo/vector-icons'
 import apiClient from '../../api/client'
 import ENDPOINTS from '../../api/endpoints'
 import paymentApi from '../../api/paymentApi'
+import userApi from '../../api/user'
 import AppHeader from '../../components/AppHeader'
 import { Colors, FontSize, LineHeight, FontWeight, Radius, Spacing } from '../../theme/colors'
 import { useNavigation } from '@react-navigation/native'
@@ -45,7 +46,7 @@ function formatDate(str: string) {
 export default function DietPlanScreen({ navigation }: { navigation: any }) {
   const insets   = useSafeAreaInsets()
   const stackNav = useNavigation<NativeStackNavigationProp<UserStackParamList>>()
-  const { user } = useAuth()
+  const { user, updateUser } = useAuth()
   const [forms,   setForms]   = useState<DietFormEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [error,   setError]   = useState('')
@@ -142,6 +143,7 @@ export default function DietPlanScreen({ navigation }: { navigation: any }) {
             })}
             onWalletPay={async () => {
               await paymentApi.purchaseWithWallet(String(form.plan_type ?? 1), form.id)
+              userApi.profile().then(res => updateUser(res.data)).catch(() => {})
               await loadForms()
             }}
           />

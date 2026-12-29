@@ -50,6 +50,7 @@ export type DietitianTabParamList = {
 export type DietitianStackParamList = {
   Tabs: undefined
   AppointmentDetail: { id: number }
+  VideoCall: { appId: string; channel: string; token: string; uid: number; appointmentId: number }
   Clients: undefined
   Chat: undefined
   Reviews: undefined

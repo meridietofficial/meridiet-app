@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import {
   View,
   Text,
@@ -11,6 +11,7 @@ import {
 } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useFocusEffect } from '@react-navigation/native'
 import walletApi, { type WalletTransaction } from '../../api/wallet'
 import AppHeader from '../../components/AppHeader'
 import { Colors, FontSize, LineHeight, FontWeight, Radius, Spacing } from '../../theme/colors'
@@ -36,7 +37,7 @@ export default function WalletScreen({ navigation }: any) {
   const [page, setPage]                 = useState(1)
   const [total, setTotal]               = useState(0)
 
-  useEffect(() => { load() }, [])
+  useFocusEffect(useCallback(() => { load() }, []))
 
   async function load(isRefresh = false) {
     if (isRefresh) setRefreshing(true)

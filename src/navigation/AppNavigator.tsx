@@ -45,7 +45,7 @@ export default function AppNavigator() {
         ? <DietitianNavigator />
         : <UserNavigator />
       }
-      {user && user.role === 'user' && <NotificationListener />}
+      {user && <NotificationListener />}
     </NavigationContainer>
   )
 }

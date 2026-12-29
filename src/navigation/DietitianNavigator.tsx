@@ -13,6 +13,8 @@ import EarningsScreen         from '../screens/dietitian/EarningsScreen'
 import DietitianProfileScreen from '../screens/dietitian/ProfileScreen'
 import DietitianWalletScreen          from '../screens/dietitian/WalletScreen'
 import DietitianChangePasswordScreen  from '../screens/dietitian/ChangePasswordScreen'
+import DietitianAppointmentDetailScreen from '../screens/dietitian/AppointmentDetailScreen'
+import VideoCallScreen                from '../screens/user/VideoCallScreen'
 
 import type { DietitianTabParamList, DietitianStackParamList } from './types'
 
@@ -90,9 +92,11 @@ function DietitianTabs() {
 export default function DietitianNavigator() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="Tabs"            component={DietitianTabs} />
-      <Stack.Screen name="DietitianWallet" component={DietitianWalletScreen} />
-      <Stack.Screen name="ChangePassword"  component={DietitianChangePasswordScreen} />
+      <Stack.Screen name="Tabs"                component={DietitianTabs} />
+      <Stack.Screen name="AppointmentDetail"   component={DietitianAppointmentDetailScreen} />
+      <Stack.Screen name="VideoCall"           component={VideoCallScreen} options={{ gestureEnabled: false }} />
+      <Stack.Screen name="DietitianWallet"     component={DietitianWalletScreen} />
+      <Stack.Screen name="ChangePassword"      component={DietitianChangePasswordScreen} />
     </Stack.Navigator>
   )
 }

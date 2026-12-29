@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
 import {
   View, Text, TouchableOpacity, StyleSheet, Platform,
-  StatusBar, Alert,
+  Alert, PermissionsAndroid,
 } from 'react-native'
+import { StatusBar } from 'expo-status-bar'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import {
@@ -49,12 +50,35 @@ export default function VideoCallScreen({ navigation, route }: Props) {
     return () => { leaveAndDestroy() }
   }, [])
 
+  async function requestMediaPermissions(): Promise<boolean> {
+    if (Platform.OS !== 'android') return true
+    const granted = await PermissionsAndroid.requestMultiple([
+      PermissionsAndroid.PERMISSIONS.CAMERA,
+      PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
+    ])
+    return (
+      granted[PermissionsAndroid.PERMISSIONS.CAMERA]      === PermissionsAndroid.RESULTS.GRANTED &&
+      granted[PermissionsAndroid.PERMISSIONS.RECORD_AUDIO] === PermissionsAndroid.RESULTS.GRANTED
+    )
+  }
+
   async function initAgora() {
     try {
+      const hasPermissions = await requestMediaPermissions()
+      if (!hasPermissions) {
+        Alert.alert(
+          'Permissions Required',
+          'Camera and microphone access is needed for video consultations. Please allow them in your device Settings and try again.',
+          [{ text: 'OK', onPress: () => navigation.goBack() }],
+        )
+        return
+      }
+
       engine.current = createAgoraRtcEngine()
       engine.current.initialize({ appId, channelProfile: ChannelProfileType.ChannelProfileCommunication })
 
       engine.current.enableVideo()
+      engine.current.startPreview()
       engine.current.enableAudio()
       engine.current.setEnableSpeakerphone(true)
 
@@ -75,7 +99,11 @@ export default function VideoCallScreen({ navigation, route }: Props) {
       engine.current.registerEventHandler(handler)
 
       await engine.current.joinChannel(token, channel, uid, {
-        clientRoleType: ClientRoleType.ClientRoleBroadcaster,
+        clientRoleType:       ClientRoleType.ClientRoleBroadcaster,
+        publishCameraTrack:   true,
+        publishMicrophoneTrack: true,
+        autoSubscribeVideo:   true,
+        autoSubscribeAudio:   true,
       })
     } catch (e: any) {
       Alert.alert('Could not start call', e?.message ?? 'Please try again.', [
@@ -129,7 +157,7 @@ export default function VideoCallScreen({ navigation, route }: Props) {
 
   return (
     <View style={styles.root}>
-      <StatusBar barStyle="light-content" backgroundColor="#0d0d0d" />
+      <StatusBar style="light" />
 
       {/* Remote video — full screen */}
       <View style={styles.remoteContainer}>
@@ -223,7 +251,7 @@ function ControlBtn({
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#0d0d0d' },
 
-  remoteContainer: { ...StyleSheet.absoluteFillObject, backgroundColor: '#1a1a1a' },
+  remoteContainer: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#1a1a1a' },
 
   waitingBox: {
     flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16,

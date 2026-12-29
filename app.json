@@ -65,6 +65,12 @@
         "projectId": "2f727a34-f9b7-4039-a19e-6f6178f67d0c"
       }
     },
-    "owner": "meridiet"
+    "owner": "meridiet",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/2f727a34-f9b7-4039-a19e-6f6178f67d0c"
+    }
   }
 }

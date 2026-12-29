@@ -52,7 +52,8 @@ export const Colors = {
   info:         '#2F80ED',
   infoLight:    '#DBEAFE',
 
-  shadow: 'rgba(0,0,0,0.08)',
+  shadow:     'rgba(0,0,0,0.08)',
+  surfaceAlt: '#F7FAF7',
 }
 
 // ─── Typography Scale ──────────────────────────────────────────────────────────

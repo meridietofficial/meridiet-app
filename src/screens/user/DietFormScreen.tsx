@@ -24,6 +24,7 @@ import dietFormApi from '../../api/dietFormApi'
 import apiClient from '../../api/client'
 import ENDPOINTS from '../../api/endpoints'
 import paymentApi, { type OrderData } from '../../api/paymentApi'
+import userApi from '../../api/user'
 import { IN_STATES } from '../../data/indiaCities'
 import { useAuth } from '../../context/AuthContext'
 import { WebView } from 'react-native-webview'
@@ -284,7 +285,7 @@ const UnitToggle: React.FC<{ options: string[]; value: string; onChange: (v: str
 export default function DietFormScreen({ navigation, route }: Props) {
   const insets    = useSafeAreaInsets()
   const scrollRef = useRef<ScrollView>(null)
-  const { user }  = useAuth()
+  const { user, updateUser } = useAuth()
 
   const resume = route.params
 
@@ -611,6 +612,7 @@ export default function DietFormScreen({ navigation, route }: Props) {
 
   async function handleWalletPay() {
     if (!formId) return
+    if (!validate()) return
     setWalletPaying(true)
     try {
       // Save step 5 fields first
@@ -624,6 +626,7 @@ export default function DietFormScreen({ navigation, route }: Props) {
         final_notes:     form.finalNotes,
       })
       await paymentApi.purchaseWithWallet(form.planType, formId, couponData?.code)
+      userApi.profile().then(res => updateUser(res.data)).catch(() => {})
       setShowSuccess(true)
     } catch (e: any) {
       Alert.alert('Payment Failed', e.message ?? 'Could not complete wallet payment. Please try again.')
@@ -707,16 +710,25 @@ export default function DietFormScreen({ navigation, route }: Props) {
                 💰 Wallet balance: ₹{Number(user.wallet_balance).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
               </Text>
             )}
-            <TouchableOpacity
-              style={[styles.walletPayBtn, (walletPaying || loading) && styles.walletPayBtnDisabled]}
-              onPress={handleWalletPay}
-              activeOpacity={0.85}
-              disabled={walletPaying || loading}
-            >
-              {walletPaying
-                ? <ActivityIndicator color={GREEN} size="small" />
-                : <Text style={styles.walletPayBtnText}>Pay with Wallet</Text>}
-            </TouchableOpacity>
+            {(() => {
+              const effectivePrice = couponData?.final_amount ?? PLAN_PRICE[form.planType] ?? 999
+              const hasEnough = user?.wallet_balance == null || Number(user.wallet_balance) >= effectivePrice
+              const isDisabled = walletPaying || loading || !hasEnough
+              return (
+                <TouchableOpacity
+                  style={[styles.walletPayBtn, isDisabled && styles.walletPayBtnDisabled]}
+                  onPress={handleWalletPay}
+                  activeOpacity={0.85}
+                  disabled={isDisabled}
+                >
+                  {walletPaying
+                    ? <ActivityIndicator color={GREEN} size="small" />
+                    : <Text style={styles.walletPayBtnText}>
+                        {!hasEnough ? 'Insufficient Wallet Balance' : `Pay with Wallet  ₹${effectivePrice}`}
+                      </Text>}
+                </TouchableOpacity>
+              )
+            })()}
           </View>
         )}
       </View>

@@ -45,6 +45,10 @@ export default function AppointmentsScreen({ navigation }: any) {
   }
 
   function renderAppt({ item }: { item: Appointment }) {
+    const sessionLabel =
+      item.session_type === 'video_call' ? '🎥 Video Call' :
+      item.session_type === 'in_person'  ? '🏥 In-Person'  : '💬 Chat'
+
     return (
       <TouchableOpacity
         style={styles.card}
@@ -52,10 +56,10 @@ export default function AppointmentsScreen({ navigation }: any) {
         activeOpacity={0.8}
       >
         <View style={styles.cardHeader}>
-          <View>
-            <Text style={styles.clientName}>{item.client_name ?? 'Client'}</Text>
+          <View style={{ flex: 1, marginRight: 8 }}>
+            <Text style={styles.clientName}>{item.name ?? 'Client'}</Text>
             <Text style={styles.slotDate}>
-              {new Date(item.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+              {new Date(item.appointment_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
               {' • '}{fmtSlot(item.slot)}
             </Text>
           </View>
@@ -66,7 +70,7 @@ export default function AppointmentsScreen({ navigation }: any) {
           </View>
         </View>
         <View style={styles.cardMeta}>
-          <Text style={styles.metaTag}>{item.type === 'online' ? '🎥 Online' : '🏥 Offline'}</Text>
+          <Text style={styles.metaTag}>{sessionLabel}</Text>
           {item.fee !== undefined && (
             <Text style={styles.metaFee}>₹{item.fee}</Text>
           )}

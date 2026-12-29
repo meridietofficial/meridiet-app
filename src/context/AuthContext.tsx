@@ -30,6 +30,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         try { setUser(JSON.parse(us)) } catch {}
       }
       setLoading(false)
+      // Refresh push token for returning users (re-asks if previously denied)
+      if (tk) registerPushToken().catch(() => {})
     })
   }, [])
 
