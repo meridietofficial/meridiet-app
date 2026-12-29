@@ -181,6 +181,7 @@ export default function VideoCallScreen({ navigation, route }: Props) {
         <View style={[styles.localContainer, { top: insets.top + 16 }]}>
           <RtcSurfaceView
             canvas={{ uid: 0 }}
+            zOrderMediaOverlay
             style={StyleSheet.absoluteFill}
           />
           <TouchableOpacity style={styles.flipBtn} onPress={switchCamera} activeOpacity={0.8}>
